@@ -1,6 +1,6 @@
 # MyChessMate project status
 
-**Phase 1, Step 2 is complete.** Awaiting explicit approval before further work.
+**Phase 1, Step 3 is complete.** Awaiting explicit approval before further work.
 
 ## Step 1 — Foundation, approved and pushed by the developer
 
@@ -13,7 +13,7 @@
 - Defined type-only contracts in src/lib/storage.ts for profiles, training, ratings,
   PGN game records, analysis, tournaments, trophies, snapshots and async storage.
 
-## Step 2 — Application shell and appearance
+## Step 2 — Application shell and appearance, approved and pushed by the developer
 
 - Added responsive navigation, Home, More, Settings and five in-development routes.
   Home shows Unrated. The shell supports hiding navigation during future sessions.
@@ -25,7 +25,30 @@
 - No project dependencies changed. Tailwind v4 utilities work through the existing
   Turbopack loader without an extra PostCSS configuration.
 
-## Verification
+## Step 3 — Local training storage
+
+- Added versioned native IndexedDB session and attempt storage behind TrainingStorage.
+  Raw answers and session totals commit together. Duplicate IDs reject. Active sessions
+  and committed attempts can be recovered after closing the page.
+- Added validation and pure statistics for mode, orientation, square, file and rank.
+  Appearance remains in localStorage. No UI or training selection logic changed.
+- See [training storage](docs/training-storage.md) for contracts, migration rules,
+  data loss risks and test instructions. Browser storage is not a permanent backup.
+
+## Step 3 verification
+
+All 12 Node tests passed using fake-indexeddb 6.2.9 (development only). ESLint,
+Next.js route generation, strict TypeScript and the production build passed.
+Node emitted a non-fatal module detection warning while loading TypeScript tests.
+
+Automated headless Chrome checks used disposable contexts. Native IndexedDB
+write, duplicate rejection, reload recovery, reporting, completion and preference
+preservation passed using locally transpiled adapter modules. The production
+dashboard, navigation, eight routes at seven widths, all twelve theme variants,
+System changes, keyboard selection, board choice, persistence and reset passed.
+No manual device checks were performed in Step 3.
+
+## Earlier verification
 
 Step 2 passed ESLint, Next route type generation, strict TypeScript and the production
 build. Headless Chrome on Windows checked all eight routes at 320, 375, 390, 430,
@@ -50,9 +73,9 @@ npm marks ESLint 9 as unsupported. Recheck plugin compatibility before moving to
 
 | Phase | Pending work |
 | --- | --- |
-| 1 | Coordinate and notation training, both orientations, adaptive practice, spaced repetition, training persistence and offline PWA |
+| 1 | Coordinate and notation trainers, adaptive practice, spaced repetition, statistics UI and offline PWA |
 | 2 | Stockfish opponents, placement, internal Elo, game history and analysis |
 | 3 | Tournament formats, AI personas, progression and trophies |
 | 4 | Playable lessons, adaptive curriculum, voice input and optional Supabase sync |
 
-See AGENTS.md for the full roadmap. Training, gameplay, engine, PWA and deployment remain out of scope for Step 2.
+See AGENTS.md for the full roadmap. Trainer UI, scheduling, gameplay, engine, PWA and deployment remain pending.

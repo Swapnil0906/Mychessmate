@@ -1,5 +1,7 @@
 import type { Square } from "chess.js";
-import { defaults, modes, themeIds, type Preferences } from "./themes";
+import { defaults, modes, themeIds, type Preferences } from "./themes.ts";
+
+export { trainingStorage } from "./training/indexedDb.ts";
 
 const appearanceKey = "mychessmate.appearance.v1";
 const allowed = { theme: themeIds, mode: modes, board: ["match", ...themeIds] };
@@ -54,6 +56,8 @@ export interface UserProfile {
 
 interface Attempt {
   id: string;
+  sessionId: string;
+  target: Square;
   attemptedAt: Timestamp;
   orientation: BoardOrientation;
   correct: boolean;
@@ -62,7 +66,6 @@ interface Attempt {
 
 export interface CoordinateAttempt extends Attempt {
   mode: "coordinate";
-  target: Square;
   selected: Square;
 }
 
@@ -74,12 +77,24 @@ export interface NotationAttempt extends Attempt {
 }
 
 export type TrainingAttempt = CoordinateAttempt | NotationAttempt;
+export type TrainingMode = TrainingAttempt["mode"];
 
-export interface PerformanceMetrics {
+export interface TrainingSummary {
   attempts: number;
   correct: number;
+  incorrect: number;
+  /** Fraction in [0, 1], or null without observations. */
+  accuracy: number | null;
   totalResponseMs: number;
+  averageResponseMs: number | null;
   lastAttemptAt?: Timestamp;
+}
+
+export interface PerformanceMetrics extends TrainingSummary {
+  totalCorrectResponseMs: number;
+  averageCorrectResponseMs: number | null;
+  consecutiveCorrect: number;
+  recent: Pick<TrainingAttempt, "id" | "attemptedAt" | "correct" | "responseMs">[];
   nextReviewAt?: Timestamp;
 }
 
@@ -92,6 +107,38 @@ export interface TrainingMetrics extends PerformanceMetrics {
 export interface TrainingStatistics {
   coordinate: Record<BoardOrientation, TrainingMetrics>;
   notation: Record<BoardOrientation, TrainingMetrics>;
+}
+
+export interface TrainingReport {
+  overall: PerformanceMetrics;
+  byMode: Record<TrainingMode, PerformanceMetrics>;
+  byOrientation: Record<BoardOrientation, PerformanceMetrics>;
+  statistics: TrainingStatistics;
+}
+
+export interface SessionStart {
+  id: string;
+  mode: TrainingMode;
+  orientation: BoardOrientation;
+  startedAt: Timestamp;
+}
+
+export type TrainingSession = SessionStart & TrainingSummary & (
+  | { status: "active"; endedAt: null }
+  | { status: "completed" | "abandoned"; endedAt: Timestamp }
+);
+
+export interface TrainingStorage {
+  startSession(start: SessionStart): Promise<TrainingSession>;
+  getSession(id: string): Promise<TrainingSession | null>;
+  activeSessions(): Promise<TrainingSession[]>;
+  recentSessions(limit: number): Promise<TrainingSession[]>;
+  recordAttempt(attempt: TrainingAttempt): Promise<void>;
+  sessionAttempts(sessionId: string): Promise<TrainingAttempt[]>;
+  recentAttempts(limit: number): Promise<TrainingAttempt[]>;
+  getReport(): Promise<TrainingReport>;
+  completeSession(id: string, endedAt: Timestamp): Promise<TrainingSession>;
+  abandonSession(id: string, endedAt: Timestamp): Promise<TrainingSession>;
 }
 
 export interface RatingChange {

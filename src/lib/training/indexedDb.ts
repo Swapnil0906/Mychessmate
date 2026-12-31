@@ -154,7 +154,7 @@ export const trainingStorage: TrainingStorage = {
     const answer = checkedAttempt(structuredClone(input));
     await transact(["sessions", "attempts"], "readwrite", async tx => {
       const current = await active(tx, answer.sessionId);
-      check(current.orientation === answer.orientation && current.mode === answer.mode,
+      check((current.orientation === "mixed" || current.orientation === answer.orientation) && current.mode === answer.mode,
         "Attempt does not match session");
       check(answer.attemptedAt >= current.startedAt, "Attempt predates session");
       const updated = { ...current, ...addAnswer(current, answer) };

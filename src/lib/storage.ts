@@ -2,6 +2,7 @@ import type { Square } from "chess.js";
 import { defaults, modes, themeIds, type Preferences } from "./themes.ts";
 
 export { trainingStorage } from "./training/indexedDb.ts";
+export { coordinatePreferences, coordinateRecovery } from "./training/coordinateStorage.ts";
 
 const appearanceKey = "mychessmate.appearance.v1";
 const allowed = { theme: themeIds, mode: modes, board: ["match", ...themeIds] };
@@ -119,7 +120,7 @@ export interface TrainingReport {
 export interface SessionStart {
   id: string;
   mode: TrainingMode;
-  orientation: BoardOrientation;
+  orientation: BoardOrientation | "mixed";
   startedAt: Timestamp;
 }
 

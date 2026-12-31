@@ -17,8 +17,10 @@ and page caching are separate future work.
   once in the client, for example with `crypto.randomUUID()`. Preserve IDs on retries.
   All times are canonical UTC strings from `Date.toISOString()`.
 - `startSession({ id, mode, orientation, startedAt })` creates an active session
-  with zero counts and a null end time. Mode is coordinate or notation. Orientation
-  is white or black and describes the board view, independently of side to move.
+  with zero counts and a null end time. Mode is coordinate or notation. A session
+  may specify white, black or (for coordinates only) mixed. Every attempt must
+  specify the actual white or black board view, independently of side to move.
+  The existing object stores and indexes support this addition without a migration.
 - Await `recordAttempt(answer)` for each submission. The common fields are
   `id`, `sessionId`, `mode`, `orientation`, `attemptedAt`, `target`, `correct`
   and `responseMs`. Times must be finite and nonnegative. Fractional milliseconds
@@ -30,7 +32,12 @@ and page caching are separate future work.
 - Each successful write commits the raw answer and updated session totals together.
   A duplicate primary key rejects with ConstraintError. After an interrupted write,
   check `activeSessions()`, `getSession(id)` and `sessionAttempts(id)` for
-  committed records. An unanswered or uncommitted submission cannot be recovered.
+  committed records. Unanswered prompts are discarded. The [coordinate trainer](coordinate-training.md)
+  additionally checkpoints the current pool, custom configuration, absolute
+  timed deadline and any uncommitted submission for safe retry. A tab-scoped
+  sessionStorage ID selects the active session on refresh. Existing timed
+  checkpoints without a deadline use the original session start plus the saved
+  duration. This requires no IndexedDB schema migration.
   Missing session IDs return null from getSession and empty lists from sessionAttempts.
 - `completeSession(id, endedAt)` and `abandonSession(id, endedAt)` close an active
   session once. End time cannot precede the start or latest attempt. Closed sessions

@@ -1,8 +1,63 @@
 # MyChessMate project status
 
-**Phase 1, Step 4 is complete.** Awaiting explicit approval before further work.
+**Phase 1, Step 5.1 is implemented and awaiting approval.** Steps 5 and 5.1
+remain uncommitted. No push is approved.
 
-## Step 4 — Reusable chessboard
+## Step 5.1 — Coordinate trainer refinements
+
+- Timed challenges use an absolute wall-clock deadline saved with the checkpoint.
+  Hidden tabs, suspension, refresh, feedback and saving consume time. Individual
+  responses still use performance.now(). A hidden unanswered prompt is replaced.
+- Refresh automatically restores this tab's active session, configuration,
+  progress and question pool. IndexedDB rows are reconciled with the pending ID.
+  Older checkpoints derive the deadline from the original session start. The
+  personal training clock is sensitive to manual system clock changes.
+- Added Custom limits (10 seconds to 4 hours, 1 to 1,000 questions), digit-only
+  entry, normalized durations, persistence, 400/850 ms feedback and 135 ms
+  reduced-motion-aware fades. Older preset preferences remain valid.
+- In-app exit requests use a confirmation dialog. Confirming waits for saves.
+  Leaving completed results resets the cached UI while retaining training history.
+  No schema migration, package change, shared board change or global scaling.
+- All 42 Node tests passed (the previous 33 plus nine), as did ESLint, route
+  generation, strict TypeScript, production build and Git whitespace validation.
+  The pre-existing Node module detection warning remains.
+- The optional production browser regression suite passed with Chrome desktop
+  and simulated mobile. A 60-second run with three answers retained the same ID,
+  deadline and rows through a 15-second tab switch and refresh. Headless Chrome
+  kept both tabs visible, so the test explicitly froze JavaScript during the
+  switch. Verified expiry, Home → Train reset, unchanged history, custom inputs,
+  free/fixed recovery, an expired refresh, dialog behavior, new IDs and Settings
+  → Back reset. No physical devices were tested in this pass.
+- See [coordinate training](docs/coordinate-training.md) for the current lifecycle
+  and test instructions. Step 5's original background pause is superseded.
+
+## Step 5 — Coordinate Recognition (initial implementation)
+
+- Replaced the Train placeholder with the training menu. /train/coordinates
+  provides Free Practice, Timed Challenge and Fixed Challenge with optional
+  labels and White, Black or balanced Mixed orientation.
+- Reused ChessBoard, the existing palettes, training adapter and statistics.
+  Mixed sessions retain concrete orientation per answer. No database migration
+  or new dependency was needed. See [trainer lifecycle](docs/coordinate-training.md).
+- Added deadline-based timing, feedback, hidden-tab pause, recovery of interrupted
+  sessions, pending-answer retry and a single-session results view.
+- All 33 Node tests passed, including the previous 22. ESLint, strict TypeScript,
+  Next route generation and production build passed. The non-fatal Node module
+  detection warning remains.
+- Production checks in disposable headless Chrome profiles covered all formats,
+  orientations and palettes, labels, automatic progression, a 10-question mixed
+  session, a real 30-second countdown, reload recovery, simulated visibility and
+  write failure, retry, exits and Back/Forward navigation. Checked 320, 375,
+  390, 430, 812 landscape and 1366 CSS pixel widths. Touch was simulated.
+  No physical-device or screen reader testing in this step.
+
+### Future UI refinement
+
+The developer finds the desktop proportions more comfortable at 80% browser
+zoom. Revisit desktop spacing and sizing in a future approved UI step. No
+global scaling or shell redesign was applied.
+
+## Step 4 — Reusable chessboard, approved and manually tested through checkmate
 
 - Replaced the Settings-only preview with one controlled board for preview, square
   selection and legal moves. The parent owns the position. The board uses chess.js
@@ -93,9 +148,9 @@ npm marks ESLint 9 as unsupported. Recheck plugin compatibility before moving to
 
 | Phase | Pending work |
 | --- | --- |
-| 1 | Coordinate and notation trainers, adaptive practice, spaced repetition, statistics UI and offline PWA |
+| 1 | Notation trainer, adaptive practice, spaced repetition, statistics UI and offline PWA |
 | 2 | Stockfish opponents, placement, internal Elo, game history and analysis |
 | 3 | Tournament formats, AI personas, progression and trophies |
 | 4 | Playable lessons, adaptive curriculum, voice input and optional Supabase sync |
 
-See AGENTS.md for the full roadmap. Trainer UI, scheduling, gameplay, engine, PWA and deployment remain pending.
+See AGENTS.md for the full roadmap. Notation, scheduling, gameplay, engine, PWA and deployment remain pending.

@@ -16,7 +16,9 @@ export function Shell({ children, immersive = false }: { children: ReactNode; im
   function links(items: readonly (keyof typeof routes)[]) {
     return items.map(key => {
       const { href, label } = routes[key];
-      const parent = key === "more" && !mobile.some(id => routes[id].href === pathname);
+      const nestedTrain = pathname.startsWith("/train/");
+      const parent = (key === "train" && nestedTrain) ||
+        (key === "more" && !nestedTrain && !mobile.some(id => routes[id].href === pathname));
       return (
         <Link key={key} href={href} aria-current={pathname === href ? "page" : parent ? "location" : undefined}>
           <Icon name={key} />{label}
@@ -34,7 +36,7 @@ export function Shell({ children, immersive = false }: { children: ReactNode; im
           aria-current={pathname === "/settings" ? "page" : undefined}><Icon name="settings" /></Link>
         <nav aria-label="Main">{links(desktop)}</nav>
       </header>
-      <main id="content" tabIndex={-1}>{children}</main>
+      <main id="content" data-coordinates={pathname === "/train/coordinates" || undefined} tabIndex={-1}>{children}</main>
       <nav className="bottom" aria-label="Main">{links(mobile)}</nav>
     </>
   );

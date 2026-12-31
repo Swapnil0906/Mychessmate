@@ -10,7 +10,6 @@ export const routes = {
 } as const;
 
 export const upcoming = {
-  train: "Coordinate and algebraic notation practice is in development.",
   play: "Games against computer opponents are coming soon.",
   analysis: "Game reviews and move analysis are coming soon.",
   tournaments: "Knockouts, leagues and championship matches are coming soon.",

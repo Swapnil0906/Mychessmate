@@ -14,15 +14,16 @@ export function checkTime(value: string) {
     && new Date(value).toISOString() === value, "Expected a UTC ISO timestamp with milliseconds");
 }
 
-function checkContext(value: Pick<SessionStart, "id" | "mode" | "orientation">) {
+function checkContext(value: Pick<SessionStart, "id" | "mode" | "orientation">, session = false) {
   check(value && typeof value === "object", "Missing training record");
   checkId(value.id);
   check(value.mode === "coordinate" || value.mode === "notation", "Invalid training mode");
-  check(value.orientation === "white" || value.orientation === "black", "Invalid orientation");
+  check(value.orientation === "white" || value.orientation === "black" ||
+    (session && value.mode === "coordinate" && value.orientation === "mixed"), "Invalid orientation");
 }
 
 export function checkStart(value: SessionStart) {
-  checkContext(value);
+  checkContext(value, true);
   checkTime(value.startedAt);
 }
 

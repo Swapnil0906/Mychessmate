@@ -12,7 +12,6 @@ export default function Home() {
           <h1>Your next move.</h1>
           <p>A little better every day.</p>
           <Link className="action" href="/train"><Icon name="train" />Training<Icon name="arrow" size={19} /></Link>
-          <small className="development">In development</small>
         </div>
       </section>
       <h2 className="explore">Explore</h2>

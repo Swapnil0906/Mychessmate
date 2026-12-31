@@ -25,7 +25,9 @@ covers 64 squares. At a boundary, a matching first target swaps with a random
 other square. A discarded prompt also consumes a draw. Mixed practice chooses
 the first side of each pair randomly and balances the next accepted answer.
 Only accepted answers change the orientation balance. This generator can be
-replaced independently of the board and persistence. There is no weighting.
+replaced independently of the board and persistence. This is Standard mode.
+The optional [adaptive strategies](adaptive-learning.md#step-75--trainer-integration)
+select square/view skills and retain a three-square cooldown.
 
 ## Session lifecycle
 

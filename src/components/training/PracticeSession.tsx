@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { NotationRun } from "@/lib/training/notation/trainer";
 import { usePracticeTraining } from "@/hooks/usePracticeTraining";
-import { feedbackMs, formats, formatTime } from "@/lib/training/coordinate";
+import { feedbackMs, formats, formatTime, strategyNames } from "@/lib/training/coordinate";
 import type { CoordinateRun } from "@/lib/training/coordinateRun";
 import styles from "./Training.module.css";
 
@@ -19,6 +19,30 @@ export interface SessionProps<T extends Run> {
   change: () => void;
   busy: boolean;
   error: string;
+}
+
+function AdaptiveResults({ run }: { run: Run }) {
+  if (!run.adaptation || !run.config.strategy) return null;
+  const { distribution: d, explanations, skills, reviewed, correct } = run.adaptation;
+  const score = (n: number | null) => n === null ? "new" : n.toFixed(1);
+  return (
+    <section className={styles.categories} aria-label="Adaptive summary">
+      <h2>{strategyNames[run.config.strategy]} · {skills.length} skills practiced</h2>
+      <p>Weakness {d.weakness} · Review {d.review} · Exploration {d.exploration} · Maintenance {d.maintenance}</p>
+      {d.substitution > 0 && <p>Same-level substitutions · {d.substitution}</p>}
+      {d.unknown > 0 && <p>Selection unavailable · {d.unknown}</p>}
+      {reviewed > 0 && <p>Due skills answered correctly · {correct} / {reviewed}</p>}
+      {skills.length > 0 && <details>
+        <summary>Skills and mastery estimates</summary>
+        <p>Session estimates can change quickly. One answer can practice several skills.</p>
+        {skills.map(skill => <p key={skill.name}>{skill.name} · {score(skill.before)} → {score(skill.after)}</p>)}
+      </details>}
+      {explanations.length > 0 && <details>
+        <summary>Why these questions?</summary>
+        {explanations.map((reason, i) => <p key={i}>{i + 1}. {reason}</p>)}
+      </details>}
+    </section>
+  );
 }
 
 function SessionResults({ run, again, change, busy, error, review }: SessionProps<Run> & { review?: ReactNode }) {
@@ -36,7 +60,9 @@ function SessionResults({ run, again, change, busy, error, review }: SessionProp
       <dl className={styles.results}>
         {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      <AdaptiveResults run={run} />
       {review}
+      {busy && <p role="status">Preparing practice…</p>}
       {error && <p role="alert">{error}</p>}
       <button className="action" disabled={busy} onClick={again}>Train again</button>
       <div className={styles.links}>

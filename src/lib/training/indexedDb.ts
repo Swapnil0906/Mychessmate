@@ -130,7 +130,12 @@ async function recent<T>(index: IDBIndex, limit: number, validate: (value: T) =>
   return rows;
 }
 
+function readAttemptHistory(): Promise<unknown[]> {
+  return transact(["attempts"], "readonly", tx => result(tx.objectStore("attempts").getAll()));
+}
+
 export const trainingStorage: TrainingStorage = {
+  readAttemptHistory,
   async startSession(input: SessionStart) {
     checkStart(input);
     const { id, mode, orientation, startedAt } = input;
@@ -177,9 +182,7 @@ export const trainingStorage: TrainingStorage = {
   async getSkillProfiles() {
     // Include malformed rows missing from time indexes in the rejection count.
     // Run validation and median calculations after releasing the read transaction.
-    const rows = await transact(["attempts"], "readonly", tx =>
-      result(tx.objectStore("attempts").getAll()));
-    return buildSkillProfiles(rows);
+    return buildSkillProfiles(await readAttemptHistory());
   },
 
   getReport: () => transact(["attempts"], "readonly", async tx => {

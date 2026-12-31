@@ -3,6 +3,9 @@ import { addAnswer, emptySummary } from "./statistics.ts";
 import { feedbackMs, type CoordinateConfig } from "./coordinate.ts";
 import { sameAnswer, saveAnswer, type PracticeCheckpoint } from "./practiceStorage.ts";
 import { check } from "./validation.ts";
+import { adaptiveSummary, reconstruct, selectionSnapshot, type AdaptiveState, type SelectionRecord } from "./adaptive.ts";
+import { loadAdaptive } from "./adaptiveClient.ts";
+import type { SelectionSnapshot, WeightedStrategy } from "./selection.ts";
 
 type Phase = "active" | "inspect" | "feedback" | "paused" | "completing" | "completed" | "error";
 type End = "completed" | "abandoned";
@@ -33,6 +36,9 @@ interface Exercise<C, P, Q, Input, A extends TrainingAttempt, R> {
     remove(id: string): Promise<void>;
   };
   draw(pool: P, config: C, clock: Clock): { question: Q; pool: P };
+  adaptiveDraw(pool: P, config: C, options: { strategy: WeightedStrategy; snapshot: SelectionSnapshot }, clock: Clock): {
+    question: Q; pool: P; metadata: { bucket: SelectionRecord["bucket"] | null; targetSkill: SelectionRecord["targetSkill"] | null; version: string };
+  };
   grade(question: Q, input: Input, responseMs: number, config: C): Omit<A, "id" | "sessionId" | "attemptedAt"> | null;
   waitForDemo?(config: C): boolean;
   accepts?(config: C, answer: A): boolean;
@@ -50,6 +56,7 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
   async function startRun(config: C, store: TrainingStorage, clock = browserClock) {
     check(valid(config), "Invalid practice configuration");
     const id = clock.id();
+    const adaptive = config.strategy && config.strategy !== "standard" ? await loadAdaptive(store, id) : undefined;
     const start = clock.wall();
     const checkpoint: Checkpoint = {
       config, elapsed: 0, pool: exercise.initial(),
@@ -65,7 +72,7 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
       await recovery.remove(id);
       throw error;
     }
-    return new Run(id, checkpoint, store, [], clock);
+    return new Run(id, checkpoint, store, [], clock, adaptive);
   }
 
   async function restoreRun(session: TrainingSession, store: TrainingStorage, clock = browserClock) {
@@ -92,7 +99,10 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
     const current = await store.getSession(session.id);
     check(current?.status === "active" && current.attempts === answers.length &&
       current.correct === answers.filter(answer => answer.correct).length, "Session changed during recovery");
-    const run = new Run(session.id, saved, store, answers, clock);
+    const adaptive = saved.config.strategy && saved.config.strategy !== "standard"
+      ? await loadAdaptive(store, session.id) : undefined;
+    if (adaptive) check(answers.every(a => adaptive.schedule.history.seen.has(a.id)), "Incomplete adaptive history");
+    const run = new Run(session.id, saved, store, answers, clock, adaptive);
     await recovery.save(session.id, saved);
     await recovery.select(session.id);
     return run;
@@ -107,6 +117,9 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
     private clock: typeof browserClock;
     private pool: P;
     private prepared?: { question: Q; pool: P };
+    private selection?: SelectionRecord;
+    private adaptive?: AdaptiveState;
+    adaptation?: ReturnType<typeof adaptiveSummary>;
     private elapsed: number;
     private runningSince?: number;
     private responseStart?: number;
@@ -126,7 +139,8 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
     ending?: End;
 
     constructor(id: string, checkpoint: Checkpoint, store: TrainingStorage,
-      answers: A[] = [], clock = browserClock) {
+      answers: A[] = [], clock = browserClock, adaptive?: AdaptiveState) {
+      this.adaptive = adaptive;
       this.id = id;
       this.config = checkpoint.config;
       this.deadline = checkpoint.deadline;
@@ -193,8 +207,19 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
     }
 
     private fresh() {
+      const strategy = this.config.strategy;
+      if (strategy && strategy !== "standard") {
+        const snapshot = selectionSnapshot(this.adaptive!, this.clock.wall());
+        const draw = exercise.adaptiveDraw(this.pool, this.config, { strategy, snapshot }, this.clock);
+        const { bucket, targetSkill, version } = draw.metadata;
+        check(bucket && targetSkill, "Missing adaptive selection");
+        this.selection = { strategy, bucket, targetSkill, version };
+        // The shared controller counts orientation on acceptance only.
+        this.prepared = { question: draw.question, pool: { ...draw.pool, balance: this.pool.balance } };
+      }
       const next = this.prepared ?? exercise.draw(this.pool, this.config, this.clock);
       this.prepared = undefined;
+      if (!this.remaining()) return this.end();
       this.pool = next.pool;
       this.question = next.question;
       this.feedback = undefined;
@@ -224,6 +249,7 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
       const graded = exercise.grade(question, input, Math.max(0, now - this.responseStart), this.config);
       if (!graded) return;
       const answer = {
+        ...(this.selection && { selection: this.selection }),
         ...graded, id: this.clock.id(), sessionId: this.id, attemptedAt: new Date(wall).toISOString(),
       } as A;
       this.phase = "feedback";
@@ -239,7 +265,7 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
     }
 
     prepare() {
-      if (exercise.prefetch && !this.prepared && this.phase === "feedback" && !this.fixedDone && this.remaining()) {
+      if (!this.adaptive && exercise.prefetch && !this.prepared && this.phase === "feedback" && !this.fixedDone && this.remaining()) {
         this.prepared = exercise.draw(this.pool, this.config, this.clock);
       }
     }
@@ -326,6 +352,14 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
         await this.checkpoint();
         if (this.pending) {
           await saveAnswer(this.store, this.pending);
+          if (this.adaptive && !this.adaptive.schedule.history.seen.has(this.pending.id)) {
+            const last = this.adaptive.schedule.history.last;
+            // Late rows (including timestamp ties with earlier IDs) require ordered replay.
+            this.adaptive = last && this.pending.attemptedAt <= last.attemptedAt
+              ? await loadAdaptive(this.store, this.id)
+              : reconstruct([this.pending], this.id, this.adaptive);
+            check(this.adaptive.schedule.history.seen.has(this.pending.id), "Missing committed answer");
+          }
           this.pending = undefined;
         }
       } catch {
@@ -347,6 +381,9 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
       try {
         const attempts = await this.store.sessionAttempts(this.id);
         const results = sessionResults(attempts.filter(belongs));
+        if (this.adaptive && this.config.strategy && this.config.strategy !== "standard") {
+          this.adaptation = adaptiveSummary(this.adaptive, attempts, this.config.strategy);
+        }
         const session = await this.store.getSession(this.id);
         if (!session) throw new Error("Session missing");
         if (session.status === "active") {
@@ -357,6 +394,7 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
         }
         await recovery.remove(this.id);
         this.results = results;
+        this.adaptive = undefined;
         this.phase = "completed";
         this.publish();
       } catch {

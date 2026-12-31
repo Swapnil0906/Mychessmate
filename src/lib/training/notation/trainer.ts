@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import { selectNotation } from "../selection.ts";
 import type { BoardOrientation, NotationAnswer } from "../../storage.ts";
 import { defaultConfig, validConfig, type CoordinateConfig } from "../coordinate.ts";
 import { createPractice } from "../practiceRun.ts";
@@ -116,6 +117,7 @@ export const { Run: NotationRun, start: startNotationRun, restore: restoreNotati
     recovery: notationRecovery,
     initial: () => ({ remaining: [], balance: 0 }),
     draw: drawNotation,
+    adaptiveDraw: (pool, config, options, clock) => selectNotation(pool, config, options, clock.random, clock.id()),
     waitForDemo: config => config.direction === "observeWrite",
     accepts: (config, answer) => (config.direction === "observeWrite") === ("writing" in answer),
     grade(question, input, ms, config) {

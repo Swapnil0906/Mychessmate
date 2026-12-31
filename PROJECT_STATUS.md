@@ -1,7 +1,39 @@
 # MyChessMate project status
 
-**Phase 1, Step 7.4 is complete and awaiting approval.** Step 7.3 was approved. Later adaptive
-learning steps remain subject to separate design and approval.
+**Phase 1, Step 7 is complete. Steps 7.1–7.5 are approved.**
+
+## Step 7 — Architecture and known limitations
+
+IndexedDB attempts supply 275 skill profiles and three totals. Chronological
+replay estimates mastery and confidence, then schedules reviews per skill.
+The selector combines weaknesses, reviews, exploration and maintenance for
+all three exercises. Standard bypasses adaptive initialization.
+
+- Large histories delay startup even with worker replay. The Node measurements
+  below exclude IndexedDB reads, worker startup, message transfer and rendering.
+  Chrome regression checks did not benchmark end-to-end browser startup.
+- Active sessions do not synchronize across tabs. Use one tab per session.
+  Other tabs' answers become visible at the next reconstruction.
+- Mobile coverage used simulated touch. Physical-device testing remains open.
+
+Persistent adaptive snapshots and reconstruction caching are optional future
+optimizations. Neither is implemented or required for Step 7 closure.
+
+## Step 7.5 — Adaptive trainer integration
+
+- Added opt-in strategies to all three exercises. Standard stays the default.
+  A one-shot worker replays IndexedDB history. Normal live updates use each
+  committed answer once. Recovery retains the original timed deadline.
+- Optional selection metadata supports results-only explanations, actual
+  bucket counts, substitutions, skill estimates and review outcomes.
+  No new project dependencies, schema change or persisted derived state.
+- Node reconstruction took 0.56 s, 6.64 s and 27.52 s at 1,000, 12,000 and
+  50,000 synthetic attempts. Large histories can delay adaptive startup.
+  See [measurement scope and limitations](docs/adaptive-learning.md#integration-measurements).
+- All 119 Node tests passed (109 previous and ten new). All four production
+  Chrome suites passed on desktop and simulated 320 px touch, including
+  adaptive refresh and results. No physical device testing. ESLint, Next
+  type generation, strict TypeScript and production build passed.
 
 ## Step 7.4 — Adaptive question selection
 

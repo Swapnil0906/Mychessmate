@@ -1,8 +1,8 @@
-# Adaptive learning — Phase 1, Steps 7.1–7.4
+# Adaptive learning — Phase 1, Steps 7.1–7.5
 
 Profiles describe observed answers. They contain no mastery estimates,
 confidence, weighting, schedules or question-selection decisions. The trainers
-continue to use their approved generators. See the [readiness audit](adaptive-learning-readiness.md)
+use the original generators by default and offer optional adaptive practice. See the [readiness audit](adaptive-learning-readiness.md)
 and [storage contracts](training-storage.md) for the underlying evidence.
 
 ## Reading profiles
@@ -243,8 +243,8 @@ display only. Raw, adjusted, F and E are shown as percentages.
 
 `scheduler.ts` operates on committed attempts and an explicit UTC time.
 It produces advisory schedules for the same 275 skills and three totals.
-Practice stays unrestricted. There is no trainer integration, background
-timer, notification, stored schedule or time-based change to mastery.
+Practice stays unrestricted. There is no background timer, notification,
+stored schedule or time-based change to mastery.
 
 ```ts
 const initial = collectReviews(committedAttempts);
@@ -332,8 +332,8 @@ misses, so its mistake interval is 6 hours × 0.25 = 90 minutes.
 
 ## Question selection 1.0.0
 
-`selection.ts` exposes `selectCoordinate` and `selectNotation`. No trainer
-calls them yet. Pass a consistent precomputed snapshot with profiles,
+`selection.ts` exposes `selectCoordinate` and `selectNotation`. Pass a
+consistent precomputed snapshot with profiles,
 mastery, schedules and the same UTC epoch millisecond time used to evaluate
 schedules. Refresh the snapshot when evidence or deadlines change. Selection
 uses the supplied review status and overdue duration. It never reads storage,
@@ -402,7 +402,7 @@ changing difficulty. Rare targets may repeatedly need fallback.
 
 Metadata includes the strategy, selected skill and bucket, reason, mastery
 and review evidence, requested constraints, actual characteristics and
-fallback reason. Future assessment must use the actual answered question.
+fallback reason. Assessment uses the actual answered question.
 
 ### Synthetic validation
 
@@ -418,3 +418,85 @@ Intermediate capture, Advanced king and Master underpromotion. Mean time
 was 7.32 ms and p95 was 14.90 ms. There were 93 procedural matches,
 82 curated matches and 25 same-level substitutions. This fixed workload
 does not estimate live fallback rates or mobile performance.
+
+## Step 7.5 — Trainer integration
+
+All three exercises offer the four strategies independently of format,
+orientation, difficulty and assistance. Missing strategy means Standard.
+Coordinate preferences are separate from the shared notation preferences.
+The existing versioned checkpoint includes the configuration and generator
+pool. Standard still uses the original draws and notation prefetch. It
+never requests a history snapshot or starts a worker.
+
+### Initialization and live updates
+
+1. For adaptive strategies, `adaptiveClient.ts` starts a one-shot browser
+   worker. It reads one complete IndexedDB snapshot through the adapter,
+   including unindexed rows for validation. The read transaction finishes
+   before processing. The worker terminates on completion or failure.
+   Tests use the same reconstruction function with an injected adapter.
+2. `reconstruct` captures each post-answer assessment from the scheduler's
+   chronological pass. It also records the current session's first prior
+   and latest observed mastery and due-review outcomes for selectable skills.
+   No historical strategy or assistance flags are needed. Startup failure
+   leaves existing records intact. A new clock starts after reconstruction.
+   A restored challenge keeps its original wall deadline even during replay.
+3. `PracticeRun` checkpoints the answer before writing it. After the storage
+   transaction succeeds, append only an unseen attempt. A failed write leaves
+   the original ID pending for retry. Restoration checks committed IDs and
+   counts against storage. A late or tied timestamp triggers ordered replay
+   for safety. Normal appends update only affected skill buckets and preserve
+   the existing immutable batch semantics.
+4. Each adaptive draw refreshes the fixed catalog's review status at the
+   injected time. The controller defers adaptive draws until feedback and
+   saving have finished. It keeps the selector's cooldown and level pool but
+   counts orientation only when the answer is accepted. Response timing
+   starts when the new question is ready, after the initial demonstration
+   for writing. Timed sessions keep running throughout.
+
+### Attribution and storage
+
+Only new nonstandard attempts carry optional `selection` metadata with
+strategy, selector version, requested skill and bucket. Existing version 1
+stores and indexes are unchanged. No mastery, interval or profile snapshot
+is persisted. An absent selection record does not identify the strategy
+of a historical answer. Actual practice always comes from `skillsFor`.
+
+Results count one bucket per committed answer. Unmatched targets appear
+as substitutions and missing metadata as unknown. A notation answer may
+practice multiple direction-specific categories and a piece. Skill review
+counts can therefore exceed reviewed questions. Estimates compare the
+first prior to the last session observation for each practiced skill.
+They can fluctuate within a session and cannot establish long-term learning.
+The optional explanations appear only in results.
+
+Use one tab per session. Other tabs' new practice enters on the next
+reconstruction. The worker returns in-memory state including seen IDs,
+correct timings and mistake maps. Snapshot size, transfer and copy costs
+grow with history. Browser storage can be cleared and is not a backup.
+
+### Integration measurements
+
+Run `node tests/adaptive-benchmark.mts` separately from the test suites.
+On this Windows workspace, Node 24.16.0 processed chronological synthetic
+histories comprising roughly two thirds coordinates, one sixth execution
+and one sixth writing, cycling through the local notation fixtures.
+Validation, sorting, full chronological profile and scheduler replay,
+mastery capture and first selection snapshot took 563 ms for 1,000 rows,
+6,645 ms for 12,000 and 27,520 ms for 50,000. These are single-run CPU
+path measurements excluding fixture creation, IndexedDB I/O, worker startup,
+message cloning and rendering. Large histories can cause a substantial
+wait even though the browser performs replay off the UI thread.
+
+Using the 50,000-row snapshot, elapsed milliseconds were as follows.
+
+| Operation | Samples | Mean | p95 |
+| --- | ---: | ---: | ---: |
+| Coordinate selection | 1,000 | 0.174 | 0.299 |
+| Mixed notation selection and generation | 100 | 20.19 | 32.63 |
+| One append and snapshot refresh | 40 | 8.58 | 14.69 |
+
+Draws use a fixed snapshot and fresh pools. Appends independently extend
+the same baseline. Browser regressions use disposable Chrome contexts
+with a production build. See the [runner setup](coordinate-training.md)
+and run `node --test tests/adaptive.browser.mjs` alongside the existing suites.

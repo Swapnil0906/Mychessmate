@@ -102,7 +102,7 @@ export type SkillEvidence = Pick<SkillProfile,
 export function collectSkills(
   rows: Iterable<unknown>,
   previous?: ProfileState,
-  visit?: (evidence: SkillEvidence, attemptedAt: string, correct: boolean) => void,
+  visit?: (evidence: SkillEvidence, attemptedAt: string, correct: boolean, sessionId: string) => void,
 ): ProfileState {
   const valid: TrainingAttempt[] = [];
   let invalidRows = previous?.invalidRows ?? 0;
@@ -148,7 +148,7 @@ export function collectSkills(
         visit({
           id: skill, attempts: bucket.attempts, accuracy: bucket.correctTimes.length / bucket.attempts,
           lastAttemptAt: attemptedAt, recent: bucket.recent.slice(), observations: chronological(bucket),
-        }, attemptedAt, correct);
+        }, attemptedAt, correct, row.sessionId);
       }
     }
   }

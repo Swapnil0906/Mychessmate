@@ -6,9 +6,16 @@ import { Icon } from "@/components/ui/Icon";
 import { trainingStorage, type TrainingSession, type TrainingMode } from "@/lib/storage";
 import {
   counts, durations, formats, formatTime, parseCount, parseDuration, timeParts,
-  type CoordinateConfig,
+  strategies, strategyNames, type CoordinateConfig,
 } from "@/lib/training/coordinate";
 import styles from "./Training.module.css";
+
+const descriptions = {
+  standard: "Random questions using the original practice pools.",
+  adaptive: "Balance weaker skills, reviews, exploration and variety.",
+  weaknessFocus: "Spend more time on skills with repeated mistakes.",
+  scheduledReview: "Prioritize skills that are due for review.",
+};
 
 export function Options<T extends string | number>({ label, items, value, change, format = String }: {
   label: string; items: readonly T[]; value: T; change: (value: T) => void; format?: (value: T) => string;
@@ -16,7 +23,7 @@ export function Options<T extends string | number>({ label, items, value, change
   return (
     <fieldset>
       <legend>{label}</legend>
-      <div className={styles.options} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <div className={styles.options} style={{ gridTemplateColumns: `repeat(${label === "Selection strategy" ? 2 : items.length}, minmax(0, 1fr))` }}>
         {items.map(item => (
           <label key={item}>
             <input className="sr-only" type="radio" name={label} checked={value === item}
@@ -107,7 +114,9 @@ export function PracticeSetup<C extends CoordinateConfig, R extends { id: string
       setConfig(settings);
       setRun(next);
     } catch {
-      setError("Could not start practice. Check local storage and try again.");
+      setError(settings.strategy && settings.strategy !== "standard"
+        ? "Could not prepare adaptive practice. Retry or choose Standard. Saved answers have been kept."
+        : "Could not start practice. Check local storage and try again.");
     } finally {
       setBusy(false);
     }
@@ -157,6 +166,7 @@ export function PracticeSetup<C extends CoordinateConfig, R extends { id: string
     <section className={styles.panel}>
       <Link href="/train" className={styles.back}>‹ Training</Link>
       {children}
+      {busy && !error && <p role="status">Preparing practice and checking saved progress…</p>}
       {error && <p role="alert">{error}</p>}
       {error && busy && <button className="action" onClick={() => { setError(""); setReload(n => n + 1); }}>Retry</button>}
       {open.map(s => (
@@ -169,6 +179,9 @@ export function PracticeSetup<C extends CoordinateConfig, R extends { id: string
       ))}
       <fieldset className={styles.setup} disabled={busy}>
         {extra?.(config, update)}
+        <Options label="Selection strategy" items={strategies} value={config.strategy ?? "standard"}
+          change={strategy => update({ strategy })} format={key => strategyNames[key]} />
+        <p>{descriptions[config.strategy ?? "standard"]}</p>
         <Options label="Practice format" items={["free", "timed", "fixed"] as const}
           value={config.format} change={format => update({ format })} format={id => formats[id]} />
         {config.format === "timed" && <>

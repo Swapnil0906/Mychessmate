@@ -159,6 +159,9 @@ configurations without a direction use Read & Execute. Both exercises share
 the difficulty, practice format, duration, question count, orientation, labels
 and explanations. Legal destination indicators and the optional notation
 keyboard retain separate values when hidden. Coordinate settings are independent.
+Both directions share the notation strategy preference, defaulting to Standard.
+The [adaptive strategies](adaptive-learning.md#step-75--trainer-integration)
+target direction-specific skills and defer generation until the answer commits.
 
 ObserveWrite uses the same question generator and two chess.js FEN snapshots
 on the shared preview board. The initial original position marks the moving

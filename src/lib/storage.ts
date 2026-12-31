@@ -1,6 +1,7 @@
 import type { Square } from "chess.js";
 import type { ClassifiedMove } from "./training/notation/moves.ts";
 import type { SkillReport } from "./training/skillProfiles.ts";
+import type { SelectionRecord } from "./training/adaptive.ts";
 import { defaults, modes, themeIds, type Preferences } from "./themes.ts";
 
 export { trainingStorage } from "./training/indexedDb.ts";
@@ -58,6 +59,7 @@ export interface UserProfile {
 }
 
 interface Attempt {
+  selection?: SelectionRecord;
   id: string;
   sessionId: string;
   target: Square;
@@ -159,6 +161,7 @@ export interface TrainingStorage {
   recentAttempts(limit: number): Promise<TrainingAttempt[]>;
   getReport(): Promise<TrainingReport>;
   getSkillProfiles(): Promise<SkillReport>;
+  readAttemptHistory?(): Promise<unknown[]>;
   completeSession(id: string, endedAt: Timestamp): Promise<TrainingSession>;
   abandonSession(id: string, endedAt: Timestamp): Promise<TrainingSession>;
 }

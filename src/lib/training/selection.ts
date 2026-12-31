@@ -2,7 +2,7 @@ import { SQUARES, type PieceSymbol, type Square } from "chess.js";
 import { nextQuestion, type CoordinateConfig, type Pool } from "./coordinate.ts";
 import { masteryV1, type MasteryAssessment } from "./mastery.ts";
 import type { ReviewSchedule } from "./scheduler.ts";
-import type { SkillReport } from "./skillProfiles.ts";
+import type { SkillProfile } from "./skillProfiles.ts";
 import type { SkillId } from "./skills.ts";
 import { createNotationGenerator, questionKey } from "./notation/generator.ts";
 import { categories, levels, type Category, type Difficulty } from "./notation/moves.ts";
@@ -21,13 +21,13 @@ export const selectionV1 = Object.freeze({
   squareCooldown: 3, maxAttempts: 2, maxPlies: 6,
 });
 
-type WeightedStrategy = keyof typeof selectionV1.probabilities;
+export type WeightedStrategy = keyof typeof selectionV1.probabilities;
 export type Strategy = "standard" | WeightedStrategy;
-type Bucket = keyof typeof selectionV1.probabilities.adaptive;
+export type Bucket = keyof typeof selectionV1.probabilities.adaptive;
 type Random = () => number;
 
 export interface SelectionSnapshot {
-  profiles: SkillReport["profiles"];
+  profiles: Readonly<Record<SkillId, Pick<SkillProfile, "practiced" | "lastAttemptAt">>>;
   mastery: Readonly<Record<SkillId, MasteryAssessment>>;
   schedules: Readonly<Record<SkillId, ReviewSchedule>>;
   asOfMs: number;

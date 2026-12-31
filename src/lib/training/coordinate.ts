@@ -1,6 +1,12 @@
 import { SQUARES, type Square } from "chess.js";
 import type { BoardOrientation, CoordinateAttempt, SessionStart } from "../storage.ts";
 import { addToReport, emptyReport } from "./statistics.ts";
+import type { Strategy } from "./selection.ts";
+
+export const strategies = ["standard", "adaptive", "weaknessFocus", "scheduledReview"] as const;
+export const strategyNames: Record<Strategy, string> = {
+  standard: "Standard", adaptive: "Adaptive", weaknessFocus: "Weakness Focus", scheduledReview: "Scheduled Review",
+};
 
 export const formats = { free: "Free Practice", timed: "Timed Challenge", fixed: "Fixed Challenge" };
 export const durations = [30, 60, 120] as const;
@@ -8,6 +14,7 @@ export const counts = [10, 25, 50] as const;
 export const feedbackMs = { correct: 400, incorrect: 850, transition: 135 };
 
 export interface CoordinateConfig {
+  strategy?: Strategy;
   format: keyof typeof formats;
   seconds: number;
   questions: number;
@@ -50,6 +57,7 @@ export function validConfig(value: unknown): value is CoordinateConfig {
   if (!value || typeof value !== "object") return false;
   const c = value as CoordinateConfig;
   return typeof c.format === "string" && Object.hasOwn(formats, c.format) &&
+    (c.strategy === undefined || strategies.includes(c.strategy)) &&
     (c.customTime === undefined || typeof c.customTime === "boolean") &&
     (c.customCount === undefined || typeof c.customCount === "boolean") &&
     (c.customTime ? validTime(c.seconds) : durations.some(n => n === c.seconds)) &&
@@ -63,6 +71,7 @@ export interface Question {
 }
 
 export interface Pool {
+  recent?: readonly Square[];
   remaining: Square[];
   previous?: Square;
   // Positive means one more White answer, negative means one more Black.

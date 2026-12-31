@@ -73,11 +73,15 @@ function advance(previous: Review | undefined, at: string, correct: boolean, ass
 }
 
 /** Replay committed attempts once, or append a chronological batch to an in-memory state. */
-export function collectReviews(rows: Iterable<unknown>, previous?: ScheduleState): ScheduleState {
+export function collectReviews(rows: Iterable<unknown>, previous?: ScheduleState,
+  visit?: (assessment: MasteryAssessment, sessionId: string, reviewed: boolean, correct: boolean) => void,
+): ScheduleState {
   const reviews = new Map(previous?.reviews);
-  const history = collectSkills(rows, previous?.history, (profile, at, correct) => {
+  const history = collectSkills(rows, previous?.history, (profile, at, correct, sessionId) => {
     const assessment = assessSkill(profile, schedulerV1.mastery);
-    reviews.set(profile.id, advance(reviews.get(profile.id), at, correct, assessment));
+    const prior = reviews.get(profile.id);
+    reviews.set(profile.id, advance(prior, at, correct, assessment));
+    visit?.(assessment, sessionId, !!prior && Date.parse(at) >= prior.nextReviewMs, correct);
   });
   return { history, reviews };
 }

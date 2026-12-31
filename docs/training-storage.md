@@ -73,7 +73,10 @@ absent last-practice timestamps are omitted. Consecutive correct counts reset on
 a miss within that group. Recent samples retain the latest ten IDs, timestamps,
 outcomes and durations, newest first. Full history remains available in IndexedDB.
 Reports take time proportional to history length with bounded aggregate state.
-No weakness scores or review schedules are assigned.
+No weakness scores or review schedules are stored. The adaptive worker reads
+a single raw snapshot through `readAttemptHistory()` for chronological replay.
+The optional attempt field `selection` stores the strategy, bucket, requested
+skill and selector version. See [attribution](adaptive-learning.md#attribution-and-storage).
 
 ## Schema and failures
 

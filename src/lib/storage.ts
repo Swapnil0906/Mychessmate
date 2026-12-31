@@ -1,4 +1,42 @@
 import type { Square } from "chess.js";
+import { defaults, modes, themeIds, type Preferences } from "./themes";
+
+const appearanceKey = "mychessmate.appearance.v1";
+const allowed = { theme: themeIds, mode: modes, board: ["match", ...themeIds] };
+
+// Only this pre-paint read is synchronous. Never interpolate stored strings into CSS.
+export const appearanceBootstrap = `(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("${appearanceKey}"));
+    const allowed = ${JSON.stringify(allowed)};
+    for (const key of Object.keys(allowed)) {
+      if (allowed[key].includes(saved?.[key])) document.documentElement.dataset[key] = saved[key];
+    }
+  } catch {}
+})();`;
+
+export interface AppearanceStorage {
+  load(): Promise<Preferences>;
+  save(value: Preferences): Promise<void>;
+}
+
+export const appearanceStorage: AppearanceStorage = {
+  async load() {
+    try {
+      const data = JSON.parse(localStorage.getItem(appearanceKey) ?? "null");
+      return {
+        theme: allowed.theme.includes(data?.theme) ? data.theme : defaults.theme,
+        mode: allowed.mode.includes(data?.mode) ? data.mode : defaults.mode,
+        board: allowed.board.includes(data?.board) ? data.board : defaults.board,
+      };
+    } catch {
+      return defaults;
+    }
+  },
+  async save(value) {
+    localStorage.setItem(appearanceKey, JSON.stringify(value));
+  },
+};
 
 export type BoardOrientation = "white" | "black";
 export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;

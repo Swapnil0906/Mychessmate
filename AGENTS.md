@@ -44,6 +44,26 @@ then stop and wait for approval of the next step.
 17. Use deterministic adaptation with locally collected performance data. Never train ML models or download training datasets.
 18. Never assume browser speech recognition works offline.
 
+## Approved design rules
+
+- Keep the interface calm, minimal and board-focused. Use local fonts, consistent
+  spacing, clear typography and restrained motion that respects reduced-motion settings.
+  Avoid excessive cards, gradients, shadows, glass effects and decoration.
+- Prefer accessible native controls, clear keyboard focus and comfortable touch
+  targets. Respect safe areas and prevent horizontal overflow. Use a compact mobile
+  header with Home, Train, Play and More below. Use a sidebar and bounded content
+  on desktop. Allow future active sessions to hide navigation.
+- Keep approved palettes in src/lib/themes.ts. Use semantic CSS variables and check
+  contrast in all six themes, Light and Dark. System follows OS changes. Default to
+  Forest Dark with a matching board. Preserve independent board choices, soft light
+  backgrounds and pure #FFFFFF and #000000 Monochrome squares in both modes.
+- Render licensed local SVG pieces with solid fills and contrasting details.
+  Never use Unicode, emoji, outlined font glyphs or color inversion for pieces.
+  Check all twelve variants on both pure black and pure white and retain attribution.
+- Clearly label upcoming features. Never fabricate ratings, statistics or achievements.
+  Only expose functional settings. Keep local appearance storage behind the async
+  adapter with a validated pre-paint read.
+
 ## Product roadmap
 
 ### Phase 1 — Foundation and training

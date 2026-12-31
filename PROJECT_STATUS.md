@@ -1,8 +1,8 @@
 # MyChessMate project status
 
-**Phase 1, Step 1 is complete.** Awaiting approval for the next step. No further work is authorized.
+**Phase 1, Step 2 is complete.** Awaiting explicit approval before further work.
 
-## Completed
+## Step 1 — Foundation, approved and pushed by the developer
 
 - Inspected the empty main branch and preserved the existing GitHub origin.
 - Initialized Next.js App Router in the repository root with npm, strict TypeScript,
@@ -13,7 +13,31 @@
 - Defined type-only contracts in src/lib/storage.ts for profiles, training, ratings,
   PGN game records, analysis, tournaments, trophies, snapshots and async storage.
 
+## Step 2 — Application shell and appearance
+
+- Added responsive navigation, Home, More, Settings and five in-development routes.
+  Home shows Unrated. The shell supports hiding navigation during future sessions.
+- Added six themes, Light, Dark and System modes, a matching or independent board
+  palette, live static preview and reset. Only appearance preferences persist locally.
+  A versioned key and allowlisted pre-paint read handle stale and invalid data.
+- Reused local react-chessboard SVG pieces. See public/credits.txt for artwork and
+  library notices. Added a browser favicon. No installation or service worker work.
+- No project dependencies changed. Tailwind v4 utilities work through the existing
+  Turbopack loader without an extra PostCSS configuration.
+
 ## Verification
+
+Step 2 passed ESLint, Next route type generation, strict TypeScript and the production
+build. Headless Chrome on Windows checked all eight routes at 320, 375, 390, 430,
+768, 1024 and 1366 CSS pixels for overflow and navigation state. The desktop sidebar
+exposes More destinations directly. Inspected mobile, tablet and desktop screenshots.
+
+All twelve theme variants, emulated OS switching, independent palette retention,
+reload, invalid preferences, reset, keyboard radio navigation and More to Settings
+navigation passed. No browser console errors or hydration warnings in the final run.
+Minimum checked semantic text contrast was 4.96:1. Visually inspected all twelve SVG
+variants on pure black and white. Physical devices, Safari, Firefox and assistive
+technology were not tested.
 
 Node.js 24.16.0 and npm 11.13.0. The full npm dependency tree, ESLint,
 Next.js route type generation, tsc --noEmit and the production build passed.
@@ -26,9 +50,9 @@ npm marks ESLint 9 as unsupported. Recheck plugin compatibility before moving to
 
 | Phase | Pending work |
 | --- | --- |
-| 1 | Mobile shell, coordinate and notation training, both orientations, adaptive practice, spaced repetition, local persistence and offline PWA |
+| 1 | Coordinate and notation training, both orientations, adaptive practice, spaced repetition, training persistence and offline PWA |
 | 2 | Stockfish opponents, placement, internal Elo, game history and analysis |
 | 3 | Tournament formats, AI personas, progression and trophies |
 | 4 | Playable lessons, adaptive curriculum, voice input and optional Supabase sync |
 
-See AGENTS.md for the full roadmap. No persistence, custom UI, engine, PWA or deployment work has started.
+See AGENTS.md for the full roadmap. Training, gameplay, engine, PWA and deployment remain out of scope for Step 2.

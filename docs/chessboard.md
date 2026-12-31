@@ -38,7 +38,9 @@ before hydration. Give the container a maximum width where appropriate.
 
 `orientation` defaults to white. `coordinates` defaults off and `indicators`
 defaults on. Pass `lastMove={{ from, to }}` for historical highlighting. The
-board highlights check from the current position. Position, orientation, mode
+board highlights check from the current position by default. Use
+`showCheck={false}` to suppress the visual and accessible check hint for
+notation questions. Legal move rules remain unchanged. Position, orientation, mode
 and interaction lock changes clear transient selection, drag and promotion state.
 Parent-supplied marks persist until the parent changes them.
 

@@ -1,4 +1,6 @@
 import { Chess, SQUARES, validateFen } from "chess.js";
+import { classifyMove } from "./notation/moves.ts";
+import { evaluateSan } from "./notation/evaluation.ts";
 import type { SessionStart, TrainingAttempt, TrainingSession } from "../storage.ts";
 
 export function check(condition: unknown, message: string): asserts condition {
@@ -19,7 +21,7 @@ function checkContext(value: Pick<SessionStart, "id" | "mode" | "orientation">, 
   checkId(value.id);
   check(value.mode === "coordinate" || value.mode === "notation", "Invalid training mode");
   check(value.orientation === "white" || value.orientation === "black" ||
-    (session && value.mode === "coordinate" && value.orientation === "mixed"), "Invalid orientation");
+    (session && value.orientation === "mixed"), "Invalid orientation");
 }
 
 export function checkStart(value: SessionStart) {
@@ -63,18 +65,43 @@ export function checkedAttempt(answer: TrainingAttempt): TrainingAttempt {
     check(SQUARES.includes(answer.selected) && answer.correct === (answer.selected === answer.target),
       "Inconsistent coordinate answer");
   } else {
-    const { fenBefore, targetSan, played } = answer;
+    const { fenBefore, targetSan } = answer;
     check(typeof fenBefore === "string" && validateFen(fenBefore).ok, "Invalid starting FEN");
-    check(typeof targetSan === "string" && targetSan.trim() && played
+    check(typeof targetSan === "string" && targetSan.trim(), "Invalid notation answer");
+    const expected = new Chess(fenBefore).move(targetSan, { strict: true });
+    check(expected.san === targetSan && expected.to === answer.target, "Inconsistent notation answer");
+    const move = classifyMove(expected);
+    const meta = "writing" in answer ? answer.writing : answer.execution;
+    if (meta !== undefined) {
+      check(meta && meta.expectedUci === move.uci &&
+        meta.sideToMove === move.sideToMove && meta.piece === move.piece &&
+        meta.difficulty === move.difficulty && Array.isArray(meta.categories) &&
+        meta.categories.length === move.categories.length && move.categories.every(tag => meta.categories.includes(tag)),
+        "Inconsistent notation details");
+    }
+    if ("writing" in answer) {
+      check(!("played" in answer) && answer.execution === undefined &&
+        meta?.direction === "observeWrite" && typeof meta.submittedSan === "string" &&
+        meta.submittedSan.trim() && evaluateSan(move, meta.submittedSan) === answer.correct,
+        "Inconsistent written answer");
+      return answer;
+    }
+    const { played } = answer;
+    check(played
       && SQUARES.includes(played.from) && SQUARES.includes(played.to)
       && (played.promotion === undefined || ["q", "r", "b", "n"].includes(played.promotion)),
       "Invalid notation answer");
-    const expected = new Chess(fenBefore).move(targetSan, { strict: true });
     // A wrong submission may itself be illegal. Keep the submitted squares for analysis.
     const matches = expected.from === played.from && expected.to === played.to
       && expected.promotion === played.promotion;
-    check(expected.san === targetSan && expected.to === answer.target && matches === answer.correct,
-      "Inconsistent notation answer");
+    check(matches === answer.correct, "Inconsistent notation answer");
+    if (answer.execution !== undefined) {
+      const meta = answer.execution;
+      const actual = new Chess(fenBefore).move(played);
+      check(meta && meta.direction === "readExecute" && meta.actualSan === actual.san &&
+        actual.promotion === played.promotion,
+        "Inconsistent execution details");
+    }
   }
   return answer;
 }

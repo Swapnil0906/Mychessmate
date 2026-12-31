@@ -36,7 +36,7 @@ export function Shell({ children, immersive = false }: { children: ReactNode; im
           aria-current={pathname === "/settings" ? "page" : undefined}><Icon name="settings" /></Link>
         <nav aria-label="Main">{links(desktop)}</nav>
       </header>
-      <main id="content" data-coordinates={pathname === "/train/coordinates" || undefined} tabIndex={-1}>{children}</main>
+      <main id="content" data-practice={["/train/coordinates", "/train/notation"].includes(pathname) || undefined} tabIndex={-1}>{children}</main>
       <nav className="bottom" aria-label="Main">{links(mobile)}</nav>
     </>
   );

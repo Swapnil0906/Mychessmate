@@ -7,6 +7,8 @@ import {
   type CoordinateAttempt, type NotationAttempt, type SessionStart,
 } from "../src/lib/storage.ts";
 import { addToReport, emptyReport } from "../src/lib/training/statistics.ts";
+import { curatedMoves } from "../src/lib/training/notation/fixtures.ts";
+import { gradeNotation, gradeWriting, notationResults } from "../src/lib/training/notation/trainer.ts";
 
 // Node process only. Each test gets a new, isolated in-memory database factory.
 beforeEach(() => {
@@ -149,6 +151,57 @@ test("mode and orientation partitions preserve notation and submitted wrong move
   assert.equal(report.statistics.notation.black.attempts, 0);
   assert.equal(report.statistics.coordinate.black.bySquare.e4?.accuracy, 0);
   assert.equal(report.statistics.coordinate.white.bySquare.e4?.accuracy, 1);
+});
+
+test("mixed history keeps exercise evidence distinct and counts overlapping categories only once overall", async () => {
+  const prompt = {
+    ...curatedMoves.find(m => m.san === "axb8=R+")!,
+    orientation: "black", source: "curated", id: "prompt",
+  } as const;
+  const executed = gradeNotation(prompt, prompt, 250)!;
+  const written = gradeWriting(prompt, "axb8=R", 800)!;
+  for (const id of ["notation", "execution", "writing"]) {
+    await store.startSession({ ...start, id, mode: "notation", orientation: "mixed" });
+  }
+  await store.startSession(start);
+  await store.recordAttempt(miss);
+  await store.recordAttempt(move); // Legacy played move with no execution metadata.
+  await store.recordAttempt({ ...executed, sessionId: "execution", id: "d", attemptedAt: at(4) });
+  await store.recordAttempt({ ...written, sessionId: "writing", id: "e", attemptedAt: at(5) });
+  await store.recordAttempt({ ...written, sessionId: "writing", id: "f", attemptedAt: at(6) });
+  await store.abandonSession("writing", at(7));
+
+  const rows = (await store.recentAttempts(10)).reverse();
+  const notation = rows.filter(row => row.mode === "notation");
+  assert.deepEqual(notation[0], move);
+  assert.equal(notation[0].execution, undefined);
+  const read = notation.filter(row => row.execution?.direction === "readExecute");
+  const write = notation.filter(row => "writing" in row);
+  assert.equal(read.length, 1);
+  assert.equal(read[0].execution?.piece, "p");
+  assert.equal(read[0].execution?.sideToMove, "w");
+  assert.equal(read[0].orientation, "black");
+  assert.deepEqual(write.map(row => row.writing.submittedSan), ["axb8=R", "axb8=R"]);
+  assert.equal(write[0].writing.difficulty, "master");
+  const misses = write.reduce(addToReport, emptyReport()).statistics.notation.black;
+  assert.equal(misses.bySquare.b8?.accuracy, 0);
+  assert.equal(misses.byFile.b?.lastAttemptAt, at(6));
+  assert.deepEqual(misses.byRank[8]?.recent.map(sample => sample.id), ["f", "e"]);
+  assert.equal(misses.bySquare.a7, undefined);
+  assert.equal(misses.averageCorrectResponseMs, null);
+
+  const combined = notationResults([...read, ...write]);
+  assert.equal(combined.attempts, 3);
+  assert.equal(combined.averageCorrectResponseMs, 250);
+  for (const tag of ["capture", "pawnCapture", "promotion", "underpromotion", "check"] as const) {
+    assert.equal(combined.byCategory.get(tag)?.attempts, 3);
+    assert.equal(combined.byCategory.get(tag)?.accuracy, 1 / 3);
+  }
+  const report = await store.getReport();
+  assert.equal(report.overall.attempts, 5);
+  assert.equal(report.byMode.coordinate.attempts, 1);
+  assert.equal(report.byMode.notation.attempts, 4);
+  assert.equal(report.overall.averageCorrectResponseMs, 275);
 });
 
 test("missing or inconsistent fields, timing, FEN and SAN reject without writes", async () => {

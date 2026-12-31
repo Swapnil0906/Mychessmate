@@ -1,7 +1,86 @@
 # MyChessMate project status
 
-**Phase 1, Step 5.1 is implemented and awaiting approval.** Steps 5 and 5.1
-remain uncommitted. No push is approved.
+**Phase 1, Step 6.4 is complete and awaiting approval.** Steps 6.1 through
+6.3 are approved. Step 7 remains subject to separate design and approval.
+
+## Step 6.4 — Training consolidation
+
+- Reviewed shared configuration, timing, feedback, recovery, navigation,
+  completion, accessibility and results reset across all three exercises.
+- Reproduced a lost explicit exit when the player ended a challenge during
+  a pending answer write, the write failed and recovery occurred after expiry.
+  The shared controller now checkpoints the exit decision immediately. A
+  regression test verifies abandonment, elapsed time and exactly one answer.
+- Verified mixed exercise history, legacy compatibility, target attribution,
+  correct-only speed and overlapping notation categories in isolated IndexedDB.
+  The current report combines notation directions. Raw rows support separate
+  analysis where metadata exists. See [adaptive learning readiness](docs/adaptive-learning-readiness.md)
+  for missing historical context, performance considerations and integration points.
+- All 73 Node tests passed (71 existing, two new), along with ESLint, Next
+  route generation, strict TypeScript and production build. No database changes,
+  dependencies, UI changes or adaptive logic.
+- All three existing browser suites passed in one production Chrome run on
+  desktop and simulated touch, including 320px, keyboard interaction, recovery,
+  navigation and results reset. No console errors were reported. Physical
+  devices and assistive technology were not tested. The existing Node module
+  detection warning remains.
+
+## Step 6.3 — Observe & Write
+
+- Confirmed that the previous Upcoming label referred to Observe & Write.
+  Both exercises are now selectable under Train → Algebraic Notation.
+- Added a before/after demonstration with replay, original position inspection,
+  editable SAN input, optional notation keypad and strict local grading.
+  Initial demonstration time is excluded from answer speed. Replay consumes
+  response time and the absolute challenge deadline continues throughout.
+- Written answers preserve submitted text, position and expected move details
+  without a synthetic played move. Existing execution and coordinate records
+  remain compatible with IndexedDB version 1. See [notation training](docs/notation-training.md).
+- All 71 Node tests passed, including 64 existing and seven new tests. ESLint,
+  Next route types, strict TypeScript and production build passed.
+- Production Chrome suites passed for coordinates and both notation exercises
+  on desktop and simulated touch. Writing checks covered 320px, 390px, 812px
+  landscape and 1366px, physical keyboard event simulation, keypad editing,
+  reduced motion, both castles, en passant, all promotions, custom challenges,
+  timed expiry, refresh, review and navigation. No console or hydration errors
+  were detected. Physical devices and screen readers remain untested.
+
+## Step 6.2 — Read & Execute
+
+- Enabled /train/notation with five difficulty choices, all three formats,
+  independent orientation, custom limits, optional labels, move indicators
+  and explanations. Observe & Write remains upcoming.
+- Both trainers share the setup form, lifecycle, deadline, recovery, pending
+  write handling and results shell. Each keeps its own preferences, generator
+  and grading. Coordinate storage keys and existing records remain compatible.
+- Added validated execution details to notation answers and enabled mixed
+  notation sessions without an IndexedDB migration. Review uses the shared
+  board to compare starting and expected positions. Category summaries show
+  only practiced categories. See [notation training](docs/notation-training.md)
+  for architecture, limitations, test instructions and measured draw times.
+- All 64 Node tests passed (53 existing and 11 new), including recovery of a
+  failed promotion write after expiry. ESLint, Next route generation, strict
+  TypeScript and production build passed. Node's module detection warning remains.
+- Production Chrome checks passed for both trainers on desktop and simulated
+  touch. Notation checks covered Free, Timed and Fixed, all levels, all board
+  orientations and palettes, tap, desktop drag and keyboard input, both castles,
+  en passant, promotion choices and cancellation, expiry during promotion,
+  review, navigation, refresh and setup reset. Tested 320, 375, 390, 430, 812
+  landscape and 1366 CSS pixels. No horizontal overflow or browser console
+  errors were detected. No physical device or screen reader tests were run.
+
+## Step 6.1 — Algebraic notation foundation
+
+- Added shared TypeScript questions, legal move classification, four notation
+  complexity levels and Mixed, bounded generation, strict SAN and move
+  evaluation, and local explanations for both planned exercises.
+- Validated 48 targets from 20 locally constructed legal lines. The seeded
+  run generated 1,000 questions across all 13 categories with zero failures
+  (643 procedural and 357 curated). All 53 tests passed, including 42 existing
+  tests. ESLint, Next route types, strict TypeScript and production build passed.
+- See [notation training](docs/notation-training.md) for coverage, contracts
+  and the Step 6.2 storage extension for written answers. No UI, coordinate
+  trainer, dependency or database changes.
 
 ## Step 5.1 — Coordinate trainer refinements
 
@@ -51,7 +130,13 @@ remain uncommitted. No push is approved.
   390, 430, 812 landscape and 1366 CSS pixel widths. Touch was simulated.
   No physical-device or screen reader testing in this step.
 
-### Future UI refinement
+### Future Step 10 — Visual overhaul
+
+The current interface is functional but feels too simple for the intended
+product. Plan a polished, immersive chess gaming experience with stronger
+visual hierarchy, thoughtful board presentation and responsive interaction
+details. Preserve accessibility, the approved palettes and piece artwork.
+This redesign is deferred until Step 10 is explicitly approved.
 
 The developer finds the desktop proportions more comfortable at 80% browser
 zoom. Revisit desktop spacing and sizing in a future approved UI step. No
@@ -148,9 +233,9 @@ npm marks ESLint 9 as unsupported. Recheck plugin compatibility before moving to
 
 | Phase | Pending work |
 | --- | --- |
-| 1 | Notation trainer, adaptive practice, spaced repetition, statistics UI and offline PWA |
+| 1 | Adaptive practice, spaced repetition, statistics UI, offline PWA and Step 10 visual overhaul |
 | 2 | Stockfish opponents, placement, internal Elo, game history and analysis |
 | 3 | Tournament formats, AI personas, progression and trophies |
 | 4 | Playable lessons, adaptive curriculum, voice input and optional Supabase sync |
 
-See AGENTS.md for the full roadmap. Notation, scheduling, gameplay, engine, PWA and deployment remain pending.
+See AGENTS.md for the full roadmap. Scheduling, gameplay, engine, PWA and deployment remain pending.

@@ -1,4 +1,5 @@
 import type { Square } from "chess.js";
+import type { ClassifiedMove } from "./training/notation/moves.ts";
 import { defaults, modes, themeIds, type Preferences } from "./themes.ts";
 
 export { trainingStorage } from "./training/indexedDb.ts";
@@ -70,14 +71,32 @@ export interface CoordinateAttempt extends Attempt {
   selected: Square;
 }
 
-export interface NotationAttempt extends Attempt {
+interface NotationBase extends Attempt {
   mode: "notation";
   fenBefore: string;
   targetSan: string;
+}
+
+type MoveDetails = Pick<ClassifiedMove, "piece" | "sideToMove" | "difficulty" | "categories"> & {
+  expectedUci: string;
+};
+
+export interface NotationAttempt extends NotationBase {
+  /** Absent on legacy records. */
+  execution?: MoveDetails & {
+    direction: "readExecute";
+    actualSan: string;
+  };
   played: { from: Square; to: Square; promotion?: "q" | "r" | "b" | "n" };
 }
 
-export type TrainingAttempt = CoordinateAttempt | NotationAttempt;
+export interface WritingAttempt extends NotationBase {
+  writing: MoveDetails & { direction: "observeWrite"; submittedSan: string };
+  execution?: never;
+}
+
+export type NotationAnswer = NotationAttempt | WritingAttempt;
+export type TrainingAttempt = CoordinateAttempt | NotationAnswer;
 export type TrainingMode = TrainingAttempt["mode"];
 
 export interface TrainingSummary {

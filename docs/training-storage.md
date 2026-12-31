@@ -18,7 +18,7 @@ and page caching are separate future work.
   All times are canonical UTC strings from `Date.toISOString()`.
 - `startSession({ id, mode, orientation, startedAt })` creates an active session
   with zero counts and a null end time. Mode is coordinate or notation. A session
-  may specify white, black or (for coordinates only) mixed. Every attempt must
+  may specify white, black or mixed. Every attempt must
   specify the actual white or black board view, independently of side to move.
   The existing object stores and indexes support this addition without a migration.
 - Await `recordAttempt(answer)` for each submission. The common fields are
@@ -27,13 +27,23 @@ and page caching are separate future work.
   and zero are valid. Missing times or sums beyond Number.MAX_SAFE_INTEGER reject.
 - Coordinate records include `selected`. For notation, supply `fenBefore`,
   canonical `targetSan` and `played` with from, to and optional promotion.
-  chess.js validates the expected move and its destination. A wrong submitted
-  move can be illegal. Valid square names and a consistent correctness flag are required.
+  chess.js validates the expected move and its destination. Legacy notation
+  records can contain illegal submissions. New Read & Execute answers also
+  include an `execution` object with direction, expectedUci, actualSan, piece,
+  sideToMove, difficulty and categories. The validator checks these fields
+  against the legal moves in fenBefore. Illegal moves never count in this
+  trainer. Observe & Write stores the same position, canonical target and
+  attempt fields. Its `writing` object replaces `played` and `execution`,
+  carrying direction observeWrite, submittedSan, expectedUci, piece, sideToMove,
+  difficulty and categories. Keep the submitted text verbatim, including
+  incorrect notation. Empty or whitespace-only answers are rejected. Strict
+  SAN grading is recomputed on validation. A missing direction in older
+  checkpoints means Read & Execute. No version 1 store or index changes are needed.
 - Each successful write commits the raw answer and updated session totals together.
   A duplicate primary key rejects with ConstraintError. After an interrupted write,
   check `activeSessions()`, `getSession(id)` and `sessionAttempts(id)` for
-  committed records. Unanswered prompts are discarded. The [coordinate trainer](coordinate-training.md)
-  additionally checkpoints the current pool, custom configuration, absolute
+  committed records. Unanswered prompts are discarded. Both the [coordinate trainer](coordinate-training.md)
+  and [notation trainer](notation-training.md) checkpoint their own pool, configuration, absolute
   timed deadline and any uncommitted submission for safe retry. A tab-scoped
   sessionStorage ID selects the active session on refresh. Existing timed
   checkpoints without a deadline use the original session start plus the saved

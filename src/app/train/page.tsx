@@ -16,7 +16,14 @@ export default function Page() {
           <strong>Set up practice <Icon name="arrow" size={18} /></strong>
         </div>
       </Link>
-      <div className={styles.upcoming}><h2>Algebraic Notation</h2><small>Upcoming</small></div>
+      <Link className={styles.entry} href="/train/notation">
+        <Icon name="lessons" size={28} />
+        <div>
+          <h2>Algebraic Notation</h2>
+          <p>Play a move from its notation or watch a move and write it down.</p>
+          <strong>Read &amp; Execute · Observe &amp; Write <Icon name="arrow" size={18} /></strong>
+        </div>
+      </Link>
     </section>
   );
 }

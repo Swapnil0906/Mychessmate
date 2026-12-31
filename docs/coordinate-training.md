@@ -30,8 +30,11 @@ replaced independently of the board and persistence. There is no weighting.
 ## Session lifecycle
 
 - Setup creates a unique session and a recovery checkpoint before practice.
-  The session controller is separate from React. useCoordinateTraining observes
-  transitions and owns timer and visibility listener cleanup.
+  The session controller is separate from React. Step 6.2 shares the original
+  lifecycle in practiceRun.ts, practiceStorage.ts and usePracticeTraining.
+  The hook observes transitions and owns timer and visibility listener cleanup.
+  CoordinateRun still binds coordinate questions, grading and results to the
+  original coordinate keys. Only notation opts into preparation and inspection.
 - Active questions start timing in a layout effect when the board can accept
   input. Re-rendering does not restart the timer. The first selection synchronously
   locks the question. Stale callbacks cannot answer a different question.

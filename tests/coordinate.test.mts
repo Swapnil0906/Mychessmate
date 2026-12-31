@@ -424,6 +424,36 @@ test("expiry waits for a delayed accepted write and completes exactly once", asy
   assert.equal(run.results?.attempts, 1);
 });
 
+test("an explicit exit during an interrupted write survives refresh past the deadline", async () => {
+  const clock = clocks();
+  let interrupt!: () => void;
+  const delayed = new Promise<void>(resolve => { interrupt = resolve; });
+  let writing = false;
+  const run = await startCoordinateRun(timed, {
+    ...trainingStorage,
+    async recordAttempt() {
+      writing = true;
+      await delayed;
+      throw new Error("Interrupted transaction");
+    },
+  }, clock);
+  run.resume();
+  run.readyCurrent();
+  clock.advance(500);
+  run.answer(run.question!, run.question!.target);
+  await until(() => writing);
+  const accepted = run.feedback!;
+  run.end();
+  interrupt();
+  await until(() => run.phase === "error");
+  clock.suspend(65000);
+  const restored = await recover(run, clock);
+  await until(() => restored.phase === "completed");
+  assert.equal((await trainingStorage.getSession(run.id))?.status, "abandoned");
+  assert.equal(restored.duration(), 500);
+  assert.deepEqual(await trainingStorage.sessionAttempts(run.id), [accepted]);
+});
+
 test("train again gets a new ID and preserves the previous record and answer", async () => {
   const clock = clocks();
   const run = await startCoordinateRun({ ...defaultConfig, format: "fixed", customCount: true, questions: 1 }, trainingStorage, clock);

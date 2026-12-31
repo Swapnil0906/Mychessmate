@@ -19,6 +19,7 @@ export type ChessBoardProps = {
   orientation?: BoardOrientation;
   coordinates?: boolean;
   indicators?: boolean;
+  showCheck?: boolean;
   disabled?: boolean;
   highlights?: Highlights;
   lastMove?: { from: Square; to: Square };
@@ -97,7 +98,7 @@ function Surface(props: ChessBoardProps & {
   const [selected, select] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
   const [drag, setDrag] = useState<{ from: Square; x: number; y: number } | null>(null);
-  const checked = game?.isCheck() ? game.findPiece({ type: "k", color: game.turn() })[0] : null;
+  const checked = props.showCheck !== false && game?.isCheck() ? game.findPiece({ type: "k", color: game.turn() })[0] : null;
   const targets = useMemo(() => selected && indicators ? legalMoves(game, selected) : [], [selected, indicators, game]);
 
   function attempt(from: Square, to: Square, choice?: Promotion) {

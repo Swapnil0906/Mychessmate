@@ -1,6 +1,26 @@
 # MyChessMate project status
 
-**Phase 1, Step 3 is complete.** Awaiting explicit approval before further work.
+**Phase 1, Step 4 is complete.** Awaiting explicit approval before further work.
+
+## Step 4 — Reusable chessboard
+
+- Replaced the Settings-only preview with one controlled board for preview, square
+  selection and legal moves. The parent owns the position. The board uses chess.js
+  rules and react-chessboard square mapping and SVG artwork. No new dependencies.
+- Added the unlinked development lab at /dev/board. Its state is in memory only.
+  See the [board API](docs/chessboard.md) for callbacks, input, and history limits.
+- All 22 Node tests passed (10 board and 12 training storage). ESLint, route type
+  generation, strict TypeScript and production build passed. The existing Node
+  module detection warning remains.
+- Automated headless Chrome tests covered desktop mouse and emulated touch,
+  tap, drag, orientation, indicators, keyboard moves and selection, all promotions,
+  castling, en passant, checkmate lock, six palettes and the Settings preview.
+  Checked square dimensions and overflow at 320, 375, 390, 430, 812, 1024 and
+  1366 CSS pixels. Inspected desktop and mobile screenshots including Monochrome.
+  Final runs had no console or hydration errors and no lab IndexedDB databases.
+- Production HTTP requests to /dev/board with and without a query returned 404.
+  The production Settings preview retained an independent palette after reload.
+  Physical touch devices, Safari, Firefox and screen readers were not tested.
 
 ## Step 1 — Foundation, approved and pushed by the developer
 
@@ -25,7 +45,7 @@
 - No project dependencies changed. Tailwind v4 utilities work through the existing
   Turbopack loader without an extra PostCSS configuration.
 
-## Step 3 — Local training storage
+## Step 3 — Local training storage, approved
 
 - Added versioned native IndexedDB session and attempt storage behind TrainingStorage.
   Raw answers and session totals commit together. Duplicate IDs reject. Active sessions

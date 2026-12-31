@@ -2,7 +2,7 @@
 
 import { defaults, modes, themeIds, themes, type Preferences } from "@/lib/themes";
 import { Icon } from "@/components/ui/Icon";
-import { BoardPreview } from "./BoardPreview";
+import { ChessBoard } from "@/components/board/ChessBoard";
 import { useTheme } from "./ThemeProvider";
 
 export function Appearance() {
@@ -51,7 +51,7 @@ export function Appearance() {
         <figcaption className="flex items-center justify-between">
           Live preview <small>{palette.name}</small>
         </figcaption>
-        <BoardPreview />
+        <ChessBoard mode="preview" label="Standard starting position, White at the bottom" />
       </figure>
       <button className="reset" type="button" onClick={() => update(defaults)}>
         <Icon name="reset" size={18} />Reset appearance

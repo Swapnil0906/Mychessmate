@@ -1,7 +1,62 @@
 # MyChessMate project status
 
-**Phase 1, Step 6.4 is complete and awaiting approval.** Steps 6.1 through
-6.3 are approved. Step 7 remains subject to separate design and approval.
+**Phase 1, Step 7.4 is complete and awaiting approval.** Step 7.3 was approved. Later adaptive
+learning steps remain subject to separate design and approval.
+
+## Step 7.4 — Adaptive question selection
+
+- Added standalone version 1.0.0 selection for Standard, Adaptive, Weakness
+  Focus and Scheduled Review. Uses precomputed observations, assessments and
+  schedules. No trainer integration, UI changes, dependencies or storage writes.
+- Added optional notation piece targeting and explicit same-level fallback.
+  See [selection rules and measurements](docs/adaptive-learning.md#question-selection-100).
+- All 109 tests passed (101 existing and eight new), plus ESLint, Next route
+  type generation, strict TypeScript and production build. No browser checks.
+  The seeded simulations covered 30,000 strategy draws. The separate 200-request
+  notation benchmark averaged 7.32 ms with 25 target substitutions.
+
+## Step 7.3 — Spaced repetition scheduler
+
+- Added pure scheduler 1.0.0 using the mastery classification after each
+  accepted answer. Early practice cannot postpone a review. Overdue time
+  stays separate from mastery and confidence.
+- Replay uses chronological committed attempts through an optional profiler
+  visitor. Incremental batches retain scheduling history across mastery window
+  rollover. Complete reconstruction requires the full available history.
+  See the [review rules and timeline](docs/adaptive-learning.md#review-scheduler-100).
+- All 101 tests passed (92 existing and nine new), along with ESLint, Next
+  route type generation, strict TypeScript and production build. No UI changes
+  or browser checks. No stored schedules, trainer integration or dependencies added.
+
+## Step 7.2 — Mastery estimation
+
+- Added pure model 1.0.0 for single skills and complete reports. It separates
+  evidence confidence from mastery and reports missing timing or exercise data.
+- The original ten recent answers cap perfect mastery at 84.12. A separate
+  100-answer in-memory window makes all bands reachable. The latest 20
+  observations supply normalized correct-only timing. See the
+  [model and examples](docs/adaptive-learning.md) for assumptions and limits.
+- All 92 tests passed (82 existing and ten new), along with ESLint, Next
+  route type generation, strict TypeScript and production build. No browser
+  checks were needed. No trainer changes, persistent estimates or scheduling.
+
+## Step 7.1 — Skill observations
+
+- Added a pure profiler for 210 coordinate and 65 notation skills, plus
+  overall and per-mode totals. Profiles retain chronological recent answers,
+  both streak outcomes, first and last practice, raw counts and accuracy,
+  correct-only mean and median times, and recurring mistakes.
+- Added read-only `trainingStorage.getSkillProfiles()` and in-memory batch
+  updates. The profiler counts committed IDs once, including accepted attempts
+  from abandoned sessions. Legacy notation contributes only to known dimensions.
+  Invalid and duplicate rows are counted separately. No migration, stored
+  derived data, trainer changes, scoring or scheduling.
+- The isolated 12,000-answer Node benchmark took 1,501 ms including validation
+  and summarization, excluding IndexedDB I/O. Exact medians and mistake
+  tracking use memory proportional to evidence retained. See the
+  [skill model and limitations](docs/adaptive-learning.md).
+- All 82 Node tests passed (73 existing and nine new). ESLint, Next route
+  type generation, strict TypeScript and the production build passed.
 
 ## Step 6.4 — Training consolidation
 

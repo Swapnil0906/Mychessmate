@@ -1,4 +1,4 @@
-import { Chess, DEFAULT_POSITION } from "chess.js";
+import { Chess, DEFAULT_POSITION, type PieceSymbol } from "chess.js";
 import { curatedMoves } from "./fixtures.ts";
 import {
   classifyMove, levels, type Category, type ClassifiedMove, type DifficultyChoice,
@@ -16,6 +16,7 @@ interface GeneratorOptions {
 interface QuestionRequest {
   difficulty?: DifficultyChoice;
   category?: Category;
+  piece?: PieceSymbol;
 }
 
 // Ignore move counters, but retain the turn, castling rights and en passant.
@@ -49,10 +50,11 @@ export function createNotationGenerator({
     return { ...move, id: `${namespace}:${++serial}`, source };
   }
 
-  return function next({ difficulty = "mixed", category }: QuestionRequest = {}): NotationQuestion | null {
-    const level = difficulty === "mixed" && !category ? pick(levels) : difficulty;
+  return function next({ difficulty = "mixed", category, piece }: QuestionRequest = {}): NotationQuestion | null {
+    const level = difficulty === "mixed" && !category && !piece ? pick(levels) : difficulty;
     const matches = (move: ClassifiedMove) =>
       (level === "mixed" || move.difficulty === level) &&
+      (!piece || move.piece === piece) &&
       (!category || move.categories.includes(category)) && questionKey(move) !== previous;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {

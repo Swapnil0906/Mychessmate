@@ -1,5 +1,6 @@
 import type { Square } from "chess.js";
 import type { ClassifiedMove } from "./training/notation/moves.ts";
+import type { SkillReport } from "./training/skillProfiles.ts";
 import { defaults, modes, themeIds, type Preferences } from "./themes.ts";
 
 export { trainingStorage } from "./training/indexedDb.ts";
@@ -157,6 +158,7 @@ export interface TrainingStorage {
   sessionAttempts(sessionId: string): Promise<TrainingAttempt[]>;
   recentAttempts(limit: number): Promise<TrainingAttempt[]>;
   getReport(): Promise<TrainingReport>;
+  getSkillProfiles(): Promise<SkillReport>;
   completeSession(id: string, endedAt: Timestamp): Promise<TrainingSession>;
   abandonSession(id: string, endedAt: Timestamp): Promise<TrainingSession>;
 }

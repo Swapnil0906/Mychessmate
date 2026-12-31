@@ -2,6 +2,7 @@ import type {
   SessionStart, TrainingAttempt, TrainingSession, TrainingStorage,
 } from "../storage.ts";
 import { addAnswer, addToReport, emptyReport, emptySummary } from "./statistics.ts";
+import { buildSkillProfiles } from "./skillProfiles.ts";
 import { check, checkedAttempt, checkedSession, checkId, checkStart } from "./validation.ts";
 
 const database = "mychessmate.training";
@@ -172,6 +173,14 @@ export const trainingStorage: TrainingStorage = {
   }),
   recentAttempts: limit => transact(["attempts"], "readonly", tx =>
     recent(tx.objectStore("attempts").index("attemptedAt"), limit, checkedAttempt)),
+
+  async getSkillProfiles() {
+    // Include malformed rows missing from time indexes in the rejection count.
+    // Run validation and median calculations after releasing the read transaction.
+    const rows = await transact(["attempts"], "readonly", tx =>
+      result(tx.objectStore("attempts").getAll()));
+    return buildSkillProfiles(rows);
+  },
 
   getReport: () => transact(["attempts"], "readonly", async tx => {
     let report = emptyReport();

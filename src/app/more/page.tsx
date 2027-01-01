@@ -6,7 +6,7 @@ export default function More() {
   return (
     <>
       <h1>More</h1>
-      <FeatureLinks items={["analysis", "tournaments", "lessons", "settings"]} />
+      <FeatureLinks items={["stats", "analysis", "tournaments", "lessons", "settings"]} />
     </>
   );
 }

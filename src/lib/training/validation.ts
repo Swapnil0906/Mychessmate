@@ -1,5 +1,6 @@
 import { Chess, SQUARES, validateFen } from "chess.js";
-import { classifyMove } from "./notation/moves.ts";
+import { classifyMove, levels } from "./notation/moves.ts";
+import { formats, strategies } from "./coordinate.ts";
 import { evaluateSan } from "./notation/evaluation.ts";
 import type { SessionStart, TrainingAttempt, TrainingSession } from "../storage.ts";
 
@@ -27,6 +28,14 @@ function checkContext(value: Pick<SessionStart, "id" | "mode" | "orientation">, 
 export function checkStart(value: SessionStart) {
   checkContext(value, true);
   checkTime(value.startedAt);
+  const p = value.practice;
+  if (p !== undefined) {
+    check(p && typeof p.format === "string" && Object.hasOwn(formats, p.format) && strategies.includes(p.strategy),
+      "Invalid practice settings");
+    check(value.mode === "coordinate" ? p.direction === undefined && p.difficulty === undefined :
+      (p.direction === "observeWrite" || p.direction === "readExecute") &&
+      (p.difficulty === "mixed" || !!p.difficulty && levels.includes(p.difficulty)), "Invalid exercise settings");
+  }
 }
 
 export function checkedSession(session: TrainingSession): TrainingSession {

@@ -7,7 +7,7 @@ import { Icon, Knight } from "@/components/ui/Icon";
 import { routes } from "@/lib/routes";
 
 const mobile = ["home", "train", "play", "more"] as const;
-const desktop = ["home", "train", "play", "analysis", "tournaments", "lessons", "settings"] as const;
+const desktop = ["home", "train", "stats", "play", "analysis", "tournaments", "lessons", "settings"] as const;
 
 export function Shell({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
   const pathname = usePathname();
@@ -20,7 +20,8 @@ export function Shell({ children, immersive = false }: { children: ReactNode; im
       const parent = (key === "train" && nestedTrain) ||
         (key === "more" && !nestedTrain && !mobile.some(id => routes[id].href === pathname));
       return (
-        <Link key={key} href={href} aria-current={pathname === href ? "page" : parent ? "location" : undefined}>
+        <Link key={key} href={href} prefetch={key === "stats" ? false : null}
+          aria-current={pathname === href ? "page" : parent ? "location" : undefined}>
           <Icon name={key} />{label}
         </Link>
       );

@@ -1,6 +1,7 @@
 export const routes = {
   home: { label: "Home", href: "/" },
   train: { label: "Train", href: "/train" },
+  stats: { label: "Statistics", href: "/stats" },
   play: { label: "Play", href: "/play" },
   analysis: { label: "Analysis", href: "/analysis" },
   tournaments: { label: "Tournaments", href: "/tournaments" },

@@ -51,7 +51,7 @@ function pick<T>(entries: Weighted<T>[], random: Random): T {
   return entries[entries.length - 1].item;
 }
 
-function priority(id: SkillId, snapshot: SelectionSnapshot): [Bucket, number] {
+export function priority(id: SkillId, snapshot: SelectionSnapshot): [Bucket, number] {
   const profile = snapshot.profiles[id];
   const m = snapshot.mastery[id];
   const review = snapshot.schedules[id];
@@ -149,7 +149,7 @@ const compatible: Record<Difficulty, readonly Category[]> = {
   master: categories,
 };
 
-function notationCandidates(direction: NonNullable<NotationConfig["direction"]>, difficulty: Difficulty) {
+export function notationCandidates(direction: NonNullable<NotationConfig["direction"]>, difficulty: Difficulty) {
   const candidates: Candidate<NotationTarget>[] = compatible[difficulty].map(category => ({
     id: `notation:direction:${direction}:category:${category}`, target: { category },
   }));

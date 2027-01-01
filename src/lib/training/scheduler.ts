@@ -74,20 +74,21 @@ function advance(previous: Review | undefined, at: string, correct: boolean, ass
 
 /** Replay committed attempts once, or append a chronological batch to an in-memory state. */
 export function collectReviews(rows: Iterable<unknown>, previous?: ScheduleState,
-  visit?: (assessment: MasteryAssessment, sessionId: string, reviewed: boolean, correct: boolean) => void,
+  visit?: (assessment: MasteryAssessment, sessionId: string, reviewed: boolean, correct: boolean, attemptId: string) => void,
 ): ScheduleState {
   const reviews = new Map(previous?.reviews);
   const history = collectSkills(rows, previous?.history, (profile, at, correct, sessionId) => {
     const assessment = assessSkill(profile, schedulerV1.mastery);
     const prior = reviews.get(profile.id);
     reviews.set(profile.id, advance(prior, at, correct, assessment));
-    visit?.(assessment, sessionId, !!prior && Date.parse(at) >= prior.nextReviewMs, correct);
+    visit?.(assessment, sessionId, !!prior && Date.parse(at) >= prior.nextReviewMs, correct, profile.recent.at(-1)!.id);
   });
   return { history, reviews };
 }
 
 /** Evaluate time only against a history prefix ending at or before asOf. */
-export function reviewSchedules(state: ScheduleState, asOf: string): Readonly<Record<SkillId, ReviewSchedule>> {
+export function reviewSchedules(state: Pick<ScheduleState, "reviews"> & { history: Pick<ProfileState, "last"> },
+  asOf: string): Readonly<Record<SkillId, ReviewSchedule>> {
   checkTime(asOf);
   if (state.history.last && state.history.last.attemptedAt > asOf) {
     throw new RangeError("Rebuild from attempts through the requested timestamp");

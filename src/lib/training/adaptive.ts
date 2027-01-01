@@ -25,7 +25,7 @@ export interface AdaptiveState {
   changes: Map<SkillId, Change>;
 }
 
-function selectable(id: SkillId) {
+export function selectable(id: SkillId) {
   return id.startsWith("coordinate:square:") && id.includes(":orientation:") ||
     id.startsWith("notation:direction:") && (id.includes(":category:") || id.includes(":piece:"));
 }

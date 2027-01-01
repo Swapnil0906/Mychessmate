@@ -1,4 +1,4 @@
-import type { TrainingAttempt, TrainingSession, TrainingStorage } from "../storage.ts";
+import type { SessionStart, TrainingAttempt, TrainingSession, TrainingStorage } from "../storage.ts";
 import { addAnswer, emptySummary } from "./statistics.ts";
 import { feedbackMs, type CoordinateConfig } from "./coordinate.ts";
 import { sameAnswer, saveAnswer, type PracticeCheckpoint } from "./practiceStorage.ts";
@@ -27,6 +27,7 @@ type Clock = typeof browserClock;
 
 interface Exercise<C, P, Q, Input, A extends TrainingAttempt, R> {
   mode: A["mode"];
+  notationSettings?(config: C): Pick<NonNullable<SessionStart["practice"]>, "direction" | "difficulty">;
   valid: (value: unknown) => value is C;
   initial: () => P;
   recovery: {
@@ -67,6 +68,7 @@ export function createPractice<C extends CoordinateConfig, P extends { balance: 
       await recovery.select(id);
       await store.startSession({
         id, mode, orientation: config.orientation, startedAt: new Date(start).toISOString(),
+        practice: { format: config.format, strategy: config.strategy ?? "standard", ...exercise.notationSettings?.(config) },
       });
     } catch (error) {
       await recovery.remove(id);

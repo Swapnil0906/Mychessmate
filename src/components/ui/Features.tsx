@@ -2,14 +2,14 @@ import Link from "next/link";
 import { routes, upcoming, type Feature } from "@/lib/routes";
 import { Icon } from "./Icon";
 
-export function FeatureLinks({ items }: { items: (Feature | "settings")[] }) {
+export function FeatureLinks({ items }: { items: (Feature | "settings" | "stats")[] }) {
   return (
     <div className="features">
       {items.map(id => (
-        <Link href={routes[id].href} key={id}>
+        <Link href={routes[id].href} key={id} prefetch={id === "stats" ? false : null}>
           <Icon name={id} />
           <span>{routes[id].label}</span>
-          {id !== "settings" && <small>Upcoming</small>}
+          {id in upcoming && <small>Upcoming</small>}
           <Icon name="next" size={17} />
         </Link>
       ))}

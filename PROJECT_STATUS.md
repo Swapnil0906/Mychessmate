@@ -1,6 +1,92 @@
 # MyChessMate project status
 
-**Phase 1, Step 7 is complete. Steps 7.1–7.5 are approved.**
+**Phase 1, Step 8 is complete and closed.** Steps 8.1–8.4 are approved.
+**Step 9 is the next pending milestone** and has not started.
+
+## Step 8 final acceptance
+
+- Overview, Coordinates, Notation and Mastery share a validated history
+  snapshot. Accepted answers from abandoned sessions count. Historical
+  filters leave lifetime mastery and current review eligibility intact.
+- Fixed an empty-history navigation issue that discarded the Mastery
+  projection and selected scope on return to Overview. The statistics
+  browser regression checks both scope retention and worker reuse.
+- Compared the integration against Step 7 checkpoint `85b22b1`. Adaptive
+  mathematics, selection rules, fallbacks and trainer lifecycle are unchanged.
+  The trainer and dashboard benchmark paths measure different work.
+- Final acceptance passed all 148 automated tests and all five production
+  Chrome suites on desktop and simulated 320 px touch (Statistics, Coordinate
+  Recognition, Read & Execute, Observe & Write and adaptive integration).
+  ESLint, route type generation, strict TypeScript, production build and
+  Git whitespace checks passed.
+- Accepted limitations include large-history replay cost, bounded progression,
+  missing legacy and generator retry details, limited cross-tab updates and
+  pending physical-device testing. Strategy comparisons cannot establish
+  causal learning effects. See [statistics limitations](docs/training-statistics.md#accepted-limitations).
+
+## Step 8.4 — Mastery progression and adaptive insights
+
+- Added lifetime counts for 275 skills, coordinate mastery and confidence
+  maps, skill inspection, sampled progression, scheduled reviews, setup
+  links, strategy previews and filtered strategy history on /stats.
+- Reused the Step 7 worker and exposed read-only selection and schedule
+  information. No changes to model mathematics, trainer settings or
+  persistent storage. See [definitions and limitations](docs/training-statistics.md#mastery).
+- All 148 automated tests passed (139 existing and nine new), along with
+  ESLint, route type generation, strict TypeScript and production build.
+  Statistics and adaptive worker Chrome suites passed on desktop and
+  simulated 320 px touch. Other trainer behavior was unchanged. No
+  physical-device testing or claims of learning effectiveness.
+- Local synthetic projection took about 0.17, 2.33 and 8.93 seconds for
+  1,000, 12,000 and 50,000 attempts. Worker startup, cloning, IndexedDB
+  and UI rendering are outside these Node timings. Large histories still
+  require a full initial replay. Visible tabs do not continuously sync.
+
+## Step 8.3 — Notation statistics
+
+- Added Notation to /stats with exercise and orientation filters, category
+  inspection, coverage, recent performance, recorded mistakes and breakdowns
+  by piece and actual difficulty. Section filters survive switching views.
+- The report reuses the date-filtered snapshot. Legacy gaps remain unknown.
+  See [definitions and limitations](docs/training-statistics.md#notation).
+- All 139 tests passed (132 existing and seven new), along with ESLint,
+  route type generation, strict TypeScript and production build. The extended
+  statistics Chrome suite passed on desktop and simulated 320 px touch,
+  including checks for extra database opens, transactions and adaptive workers.
+  No physical-device testing. Trainer behavior was unchanged, so the broader
+  trainer browser suites were outside this validation scope.
+
+## Step 8.2 — Coordinate statistics
+
+- Added Overview and Coordinates navigation on /stats. Coordinates includes
+  a 64-square heatmap, square inspection, orientation comparisons, coverage,
+  common mistakes and file/rank tables. The date filter is shared and the
+  Overview exercise choice is retained.
+- Aggregation uses actual attempt orientations and pooled correct timings.
+  See [heatmap thresholds and limitations](docs/training-statistics.md#coordinates).
+  No trainer, storage, adaptive engine or dependency changes.
+- All 132 automated tests passed (125 existing and seven new), along with
+  ESLint, route type generation, strict TypeScript and production build.
+  The extended statistics Chrome suite passed on desktop and simulated
+  320 px touch, including keyboard interaction, filter changes without new
+  database opens and no adaptive worker. No physical-device testing.
+  The four unchanged trainer suites were outside this validation scope.
+
+## Step 8.1 — Statistics and session history
+
+- Added /stats to desktop navigation and mobile More. The overview includes
+  weighted accuracy, correct-only timing, recorded duration, session counts,
+  activity, accuracy progression and exercise shares. Expand a session to
+  inspect answers. Date and exercise filters reuse a single local snapshot.
+- New sessions record format, strategy and applicable notation settings.
+  Historical gaps stay unknown. No migration, derived storage, charting
+  dependency or adaptive reconstruction. See [definitions and limitations](docs/training-statistics.md).
+- Initial Chrome checks caught an unused Statistics stylesheet preload on
+  trainer routes. Statistics links now load the route on demand.
+- All 125 Node tests (119 existing, six new) and all five production Chrome
+  suites passed on desktop and simulated 320 px touch. Filter checks found no
+  extra IndexedDB opens or adaptive worker. ESLint, route type generation,
+  strict TypeScript and production build passed. No physical device testing.
 
 ## Step 7 — Architecture and known limitations
 
@@ -320,9 +406,9 @@ npm marks ESLint 9 as unsupported. Recheck plugin compatibility before moving to
 
 | Phase | Pending work |
 | --- | --- |
-| 1 | Adaptive practice, spaced repetition, statistics UI, offline PWA and Step 10 visual overhaul |
+| 1 | Step 9 pending, offline PWA and Step 10 visual overhaul |
 | 2 | Stockfish opponents, placement, internal Elo, game history and analysis |
 | 3 | Tournament formats, AI personas, progression and trophies |
 | 4 | Playable lessons, adaptive curriculum, voice input and optional Supabase sync |
 
-See AGENTS.md for the full roadmap. Scheduling, gameplay, engine, PWA and deployment remain pending.
+See AGENTS.md for the full roadmap. Gameplay, engine, PWA and deployment remain pending.

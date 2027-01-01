@@ -113,6 +113,7 @@ export function notationResults(answers: NotationAnswer[]) {
 export const { Run: NotationRun, start: startNotationRun, restore: restoreNotationRun } =
   createPractice<NotationConfig, NotationPool, Prompt, MoveIdentity | string, NotationAnswer, ReturnType<typeof notationResults>>({
     mode: "notation",
+    notationSettings: config => ({ direction: config.direction ?? "readExecute", difficulty: config.difficulty }),
     valid: validNotation,
     recovery: notationRecovery,
     initial: () => ({ remaining: [], balance: 0 }),

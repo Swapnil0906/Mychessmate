@@ -6,6 +6,9 @@ import { curatedMoves } from "../src/lib/training/notation/fixtures.ts";
 import { gradeNotation, gradeWriting, notationDefaults, type Prompt } from "../src/lib/training/notation/trainer.ts";
 import { selectCoordinate, selectNotation } from "../src/lib/training/selection.ts";
 import { defaultConfig } from "../src/lib/training/coordinate.ts";
+import { currentSnapshot, projectMastery, progression } from "../src/lib/training/masteryProjection.ts";
+import { candidates, catalog, diagnostics } from "../src/lib/training/masteryStats.ts";
+import type { TrainingAttempt } from "../src/lib/storage.ts";
 
 const templates = curatedMoves.map(move => {
   const q: Prompt = { ...move, id: "q", orientation: "white", source: "curated" };
@@ -26,6 +29,21 @@ for (const size of [1000, 12000, 50000]) {
   const rows = history.slice(0, size);
   const wall = start + size * 5000;
   const t = performance.now();
+  if (process.argv.includes("--stats")) {
+    const report = projectMastery({ rows: rows as TrainingAttempt[], now: wall });
+    const replay = performance.now() - t;
+    assert.equal(report.mastery.overall.attempts, size);
+    const samples = Array.from({ length: 100 }, (_, i) => {
+      const before = performance.now();
+      const snap = currentSnapshot(report, wall + i);
+      catalog(snap, "overall");
+      diagnostics(snap, candidates("coordinate", "white", "beginner"));
+      progression(report, "coordinate:square:e4", "all");
+      return performance.now() - before;
+    }).sort((a, b) => a - b);
+    console.log(size, "projection ms", replay, "refresh median/p95 ms", samples[49], samples[94]);
+    continue;
+  }
   const state = reconstruct(rows, "current");
   const snapshot = selectionSnapshot(state, wall);
   console.log(size, "reconstruction ms", performance.now() - t);

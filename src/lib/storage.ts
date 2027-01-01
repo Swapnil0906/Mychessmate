@@ -2,6 +2,8 @@ import type { Square } from "chess.js";
 import type { ClassifiedMove } from "./training/notation/moves.ts";
 import type { SkillReport } from "./training/skillProfiles.ts";
 import type { SelectionRecord } from "./training/adaptive.ts";
+import type { CoordinateConfig } from "./training/coordinate.ts";
+import type { DifficultyChoice } from "./training/notation/moves.ts";
 import { defaults, modes, themeIds, type Preferences } from "./themes.ts";
 
 export { trainingStorage } from "./training/indexedDb.ts";
@@ -140,6 +142,12 @@ export interface TrainingReport {
 }
 
 export interface SessionStart {
+  practice?: {
+    format: CoordinateConfig["format"];
+    strategy: NonNullable<CoordinateConfig["strategy"]>;
+    direction?: "readExecute" | "observeWrite";
+    difficulty?: DifficultyChoice;
+  };
   id: string;
   mode: TrainingMode;
   orientation: BoardOrientation | "mixed";
@@ -152,6 +160,7 @@ export type TrainingSession = SessionStart & TrainingSummary & (
 );
 
 export interface TrainingStorage {
+  statisticsSnapshot(): Promise<{ sessions: TrainingSession[]; attempts: TrainingAttempt[] }>;
   startSession(start: SessionStart): Promise<TrainingSession>;
   getSession(id: string): Promise<TrainingSession | null>;
   activeSessions(): Promise<TrainingSession[]>;

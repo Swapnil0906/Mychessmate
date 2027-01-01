@@ -136,11 +136,26 @@ function readAttemptHistory(): Promise<unknown[]> {
 
 export const trainingStorage: TrainingStorage = {
   readAttemptHistory,
+  async statisticsSnapshot() {
+    const [sessions, attempts] = await transact(["sessions", "attempts"], "readonly", tx =>
+      Promise.all([result(tx.objectStore("sessions").getAll()), result(tx.objectStore("attempts").getAll())]));
+    // Release the transaction before legal move validation. Yield between batches on large histories.
+    let start = performance.now();
+    for (const answer of attempts) {
+      checkedAttempt(answer);
+      if (performance.now() - start >= 12) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        start = performance.now();
+      }
+    }
+    return { sessions: sessions.map(checkedSession), attempts };
+  },
   async startSession(input: SessionStart) {
     checkStart(input);
     const { id, mode, orientation, startedAt } = input;
     const value: TrainingSession = {
       id, mode, orientation, startedAt, ...emptySummary(), status: "active", endedAt: null,
+      ...(input.practice && { practice: input.practice }),
     };
     return transact(["sessions"], "readwrite", async tx => {
       await result(tx.objectStore("sessions").add(value));
